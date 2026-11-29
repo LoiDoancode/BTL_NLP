@@ -313,3 +313,82 @@ def test_seq2seq_integration_with_train_scratch_teacher_forcing() -> None:
     assert steps == 1
     assert train_loss > 0.0
     assert val_loss > 0.0
+
+
+def test_pre_ln_deep_gradient_flow() -> None:
+    """Kiểm tra gradient truyền thông suốt qua 6 Encoder / 6 Decoder layers với Pre-LN + Weight Tying."""
+    import torch.nn as nn
+
+    torch.manual_seed(42)
+    model = Seq2SeqTransformer(
+        vocab_size=128,
+        d_model=64,
+        n_heads=4,
+        num_encoder_layers=6,
+        num_decoder_layers=6,
+        d_ff=128,
+        dropout=0.0,
+        pre_ln=True,
+        weight_tying=True,
+        pad_idx=0,
+    )
+    src = torch.randint(1, 128, (2, 10))
+    tgt = torch.randint(1, 128, (2, 9))
+    logits = model(src, tgt[:, :-1])
+
+    criterion = nn.CrossEntropyLoss(ignore_index=0, label_smoothing=0.1)
+    loss = criterion(logits.reshape(-1, 128), tgt[:, 1:].reshape(-1))
+    loss.backward()
+
+    checked_grads = [
+        model.src_embedding.weight.grad,
+        model.encoder.layers[0].self_attn.w_q.weight.grad,
+        model.encoder.layers[-1].ffn.net[0].weight.grad,
+        model.decoder.layers[0].cross_attn.w_q.weight.grad,
+        model.decoder.layers[-1].ffn.net[0].weight.grad,
+    ]
+    for grad in checked_grads:
+        assert grad is not None
+        assert torch.isfinite(grad).all()
+        assert grad.abs().sum().item() > 0.0
+
+
+def test_pre_ln_weight_tying_convergence_with_label_smoothing() -> None:
+    """Kiểm tra ổn định hội tụ (loss giảm rõ rệt) với AdamW + Label Smoothing (0.1)."""
+    import torch.nn as nn
+    from torch.optim import AdamW
+
+    torch.manual_seed(42)
+    vocab_size = 64
+    model = Seq2SeqTransformer(
+        vocab_size=vocab_size,
+        d_model=64,
+        n_heads=4,
+        num_encoder_layers=2,
+        num_decoder_layers=2,
+        d_ff=128,
+        dropout=0.0,
+        pre_ln=True,
+        weight_tying=True,
+        pad_idx=0,
+    )
+    optimizer = AdamW(model.parameters(), lr=3e-3)
+    criterion = nn.CrossEntropyLoss(ignore_index=0, label_smoothing=0.1)
+
+    src = torch.randint(1, vocab_size, (4, 8))
+    tgt = torch.randint(1, vocab_size, (4, 8))
+    dec_in, labels = tgt[:, :-1], tgt[:, 1:]
+
+    losses: list[float] = []
+    model.train()
+    for _ in range(20):
+        optimizer.zero_grad()
+        logits = model(src, dec_in)
+        loss = criterion(logits.reshape(-1, vocab_size), labels.reshape(-1))
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
+        optimizer.step()
+        losses.append(loss.item())
+
+    assert all(torch.isfinite(torch.tensor(losses)))
+    assert losses[-1] < losses[0] * 0.6
