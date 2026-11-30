@@ -1,7 +1,7 @@
 # 📋 Theo dõi Tiến độ Nhiệm vụ Hàng tuần — BTL NLP
 
 > **Đề tài:** Xây dựng Đồ thị Tri thức từ Văn bản (Text-to-Triples) trên tập dữ liệu WebNLG+ 2020 (`GEM/web_nlg`)  
-> **Thời gian thực hiện:** 4 tuần (`11/11/2026` – `08/12/2026`)  
+> **Thời gian thực hiện:** 4 tuần (`16/11/2026` – `13/12/2026`)  
 > **Tài liệu tham khảo:** [BTL_NLP_Proposal_Report.md](./BTL_NLP_Proposal_Report.md)
 
 ---
@@ -30,14 +30,14 @@
 
 | Tuần | Thời gian | Giai đoạn | Mục tiêu chính | Trạng thái chung | Tiến độ (%) |
 |:----:|-----------|-----------|----------------|:----------------:|:-----------:|
-| **Tuần 1** | `11/11` – `17/11` | Setup & From-Scratch | Tiền xử lý WebNLG+ 2020, BPE Tokenizer, dựng lõi Transformer Scratch & Baseline | ✅ Hoàn thành | 100% |
-| **Tuần 2** | `18/11` – `24/11` | SFT 2 LLMs & Cải tiến | Pipeline QLoRA (`Qwen3-4B`, `Llama-3.1-Nemotron-Nano-4B`), Pre-LN, Weight Tying, CoT Prompting | 🔄 Đang thực hiện | 75% |
-| **Tuần 3** | `25/11` – `01/12` | Đánh giá & KG Fusion | Đo Micro/Macro P/R/F1, Exact-Set, lọc ảo giác, hợp nhất KG, Error Analysis | ⬜ Chưa bắt đầu | 0% |
-| **Tuần 4** | `02/12` – `08/12` | Báo cáo & Thuyết trình | Hoàn thiện báo cáo IEEE 6 trang (EN), Slide bảo vệ, chuẩn hóa GitHub repo | ⬜ Chưa bắt đầu | 0% |
+| **Tuần 1** | `16/11` – `22/11` | Setup & From-Scratch | Tiền xử lý WebNLG+ 2020, BPE Tokenizer, dựng lõi Transformer Scratch & Baseline | ✅ Hoàn thành | 100% |
+| **Tuần 2** | `23/11` – `29/11` | SFT 2 LLMs & Cải tiến | Pipeline QLoRA (`Qwen3-4B`, `Llama-3.1-Nemotron-Nano-4B`), Pre-LN, Weight Tying, CoT Prompting | 🔄 Đang thực hiện | 75% |
+| **Tuần 3** | `30/11` – `06/12` | Đánh giá & KG Fusion | Đo Micro/Macro P/R/F1, Exact-Set, lọc ảo giác, hợp nhất KG, Error Analysis | 🔄 Đang thực hiện | 0% |
+| **Tuần 4** | `07/12` – `13/12` | Báo cáo & Thuyết trình | Hoàn thiện báo cáo IEEE 6 trang (EN), Slide bảo vệ, chuẩn hóa GitHub repo | ⬜ Chưa bắt đầu | 0% |
 
 ---
 
-## 📅 Tuần 1 (`11/11` – `17/11`): Setup & Transformer From-Scratch
+## 📅 Tuần 1 (`16/11` – `22/11`): Setup & Transformer From-Scratch
 
 **Đầu ra cần đạt (Deliverables):** Checkpoint Baseline Transformer, Log loss huấn luyện, Tokenizer artifact, Khung repo GitHub.
 
@@ -73,7 +73,7 @@
 
 ---
 
-## 📅 Tuần 2 (`18/11` – `24/11`): SFT 2 LLMs & Cải tiến Kiến trúc
+## 📅 Tuần 2 (`23/11` – `29/11`): SFT 2 LLMs & Cải tiến Kiến trúc
 
 **Đầu ra cần đạt (Deliverables):** Adapters LoRA đã lưu (`Qwen2.5-3B` & `Llama-3.2-3B`), Checkpoint Transformer cải tiến, Bảng loss so sánh.
 
@@ -108,7 +108,7 @@
 
 ---
 
-## 📅 Tuần 3 (`25/11` – `01/12`): Đánh giá Toàn diện & KG Fusion
+## 📅 Tuần 3 (`30/11` – `06/12`): Đánh giá Toàn diện & KG Fusion
 
 **Đầu ra cần đạt (Deliverables):** Bảng số liệu thực nghiệm đầy đủ (3 mô hình), Biểu đồ KG trực quan (`.gexf`/`.json`), Báo cáo Error Analysis.
 
@@ -123,12 +123,13 @@
 - [ ] Review code lõi Transformer, bổ sung docstring và type hints rõ ràng.
 
 ### 3. Nguyễn Chí Phong (`24020268`) — *Pretrained LLMs Fine-tuning*
-- [ ] Sinh dự đoán trên toàn bộ tập test WebNLG+ 2020 cho `Qwen2.5-3B-Instruct` và `Llama-3.2-3B-Instruct`.
+- [ ] Sinh dự đoán trên toàn bộ tập test WebNLG+ 2020 cho `Qwen3-4B-Instruct-2507` và `Llama-3.1-Nemotron-Nano-4B-v1.1`.
 - [ ] Hoàn thiện bảng đo đạc tài nguyên phần cứng (Peak GPU VRAM, training time, inference latency).
 - [ ] Tổng hợp bảng siêu tham số tối ưu của 2 mô hình để đưa vào Mục IV.B & IV.C.
 
 ### 4. Bùi Thị Bích Phượng (`24021601`) — *Evaluation & KG Fusion*
-- [ ] Chạy đánh giá tổng hợp 3 mô hình (From-Scratch vs. Qwen2.5-3B vs. Llama-3.2-3B): Micro/Macro P, R, F1, Exact-Set.
+- [ ] Hoàn thiện module **Knowledge Graph Fusion** (`kg_fusion/fusion.py`, chuyển tiếp từ Tuần 2) & tích hợp với `eval/hallucination_filter.py`.
+- [ ] Chạy đánh giá tổng hợp 3 mô hình (From-Scratch vs. `Qwen3-4B` vs. `Nemotron-4B`): Micro/Macro P, R, F1, Exact-Set.
 - [ ] Thống kê phân tầng theo số lượng bộ ba (`1`, `2`, `>= 3` triples) và theo domain/category.
 - [ ] Xuất đồ thị tri thức hoàn chỉnh sang định dạng `.gexf` / `.json` và tạo hình ảnh trực quan hóa KG.
 - [ ] Thực hiện **Error Analysis** định tính (hallucination, lỗi cú pháp parse, thiếu quan hệ).
@@ -143,7 +144,7 @@
 
 ---
 
-## 📅 Tuần 4 (`02/12` – `08/12`): Báo cáo IEEE & Slide Thuyết trình
+## 📅 Tuần 4 (`07/12` – `13/12`): Báo cáo IEEE & Slide Thuyết trình
 
 **Đầu ra cần đạt (Deliverables):** File PDF báo cáo IEEE (tiếng Anh, $\ge 6$ trang), Slide `.pptx`, GitHub repo chuẩn hóa có thể tái lập.
 
