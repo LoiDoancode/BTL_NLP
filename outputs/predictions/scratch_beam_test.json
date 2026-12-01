@@ -1,0 +1,826 @@
+{
+  "method": "beam",
+  "beam_size": 4,
+  "length_penalty": 0.6,
+  "checkpoint": "outputs/checkpoints/scratch_improved/best_model.pt",
+  "split": "test",
+  "num_samples": 20,
+  "elapsed_sec": 18.14,
+  "predictions": [
+    {
+      "id": "test_0",
+      "category": "SportsTeam",
+      "num_triples": 5,
+      "text": "Estádio Municipal Coaracy da Mata Fonseca is the name of the ground of Agremiação Sportiva Arapiraquense in Arapiraca. Agremiação Sportiva Arapiraquense, nicknamed \"Alvinegro\", lay in the Campeonato Brasileiro Série C league from Brazil.",
+      "gold_text": "(Estádio Municipal Coaracy da Mata Fonseca | location | Arapiraca) | (Agremiação Sportiva Arapiraquense | league | Campeonato Brasileiro Série C) | (Campeonato Brasileiro Série C | country | Brazil) | (Agremiação Sportiva Arapiraquense | nickname | \"Alvinegro) | (Agremiação Sportiva Arapiraquense | ground | Estádio Municipal Coaracy da Mata Fonseca)",
+      "gold_triples": [
+        [
+          "Estádio Municipal Coaracy da Mata Fonseca",
+          "location",
+          "Arapiraca"
+        ],
+        [
+          "Agremiação Sportiva Arapiraquense",
+          "league",
+          "Campeonato Brasileiro Série C"
+        ],
+        [
+          "Campeonato Brasileiro Série C",
+          "country",
+          "Brazil"
+        ],
+        [
+          "Agremiação Sportiva Arapiraquense",
+          "nickname",
+          "\"Alvinegro"
+        ],
+        [
+          "Agremiação Sportiva Arapiraquense",
+          "ground",
+          "Estádio Municipal Coaracy da Mata Fonseca"
+        ]
+      ],
+      "pred_text": "(Agremiação Sportiva Arapiraquense | league | Campeonato Brasileiro Série C) | (Agremiação Sportiva Arapiraquense | ground | Estádio Municipal Coaracy da Mata Fonseca) | (Estádio Municipal Coaracy da Mata Fonseca | location | Arapiraca) | (Agremiação Sportiva Arapiraquense | fullName | Agremiação Sportiva Arapiraquense)",
+      "pred_triples": [
+        [
+          "Agremiação Sportiva Arapiraquense",
+          "league",
+          "Campeonato Brasileiro Série C"
+        ],
+        [
+          "Agremiação Sportiva Arapiraquense",
+          "ground",
+          "Estádio Municipal Coaracy da Mata Fonseca"
+        ],
+        [
+          "Estádio Municipal Coaracy da Mata Fonseca",
+          "location",
+          "Arapiraca"
+        ],
+        [
+          "Agremiação Sportiva Arapiraquense",
+          "fullName",
+          "Agremiação Sportiva Arapiraquense"
+        ]
+      ]
+    },
+    {
+      "id": "test_1",
+      "category": "Astronaut",
+      "num_triples": 2,
+      "text": "Nie Haisheng, born on October 13, 1964, worked as a fighter pilot.",
+      "gold_text": "(Nie Haisheng | birthDate | 1964-10-13) | (Nie Haisheng | occupation | Fighter pilot)",
+      "gold_triples": [
+        [
+          "Nie Haisheng",
+          "birthDate",
+          "1964-10-13"
+        ],
+        [
+          "Nie Haisheng",
+          "occupation",
+          "Fighter pilot"
+        ]
+      ],
+      "pred_text": "(AIDAstella | completionDate | 1964) | (AmeriGas | occupation | Fighter pilot)",
+      "pred_triples": [
+        [
+          "AIDAstella",
+          "completionDate",
+          "1964"
+        ],
+        [
+          "AmeriGas",
+          "occupation",
+          "Fighter pilot"
+        ]
+      ]
+    },
+    {
+      "id": "test_2",
+      "category": "Airport",
+      "num_triples": 1,
+      "text": "MotorSport Vision is located in the city of Fawkham.",
+      "gold_text": "(MotorSport Vision | city | Fawkham)",
+      "gold_triples": [
+        [
+          "MotorSport Vision",
+          "city",
+          "Fawkham"
+        ]
+      ],
+      "pred_text": "(AIDAstella | operator | AIDA Cruises)",
+      "pred_triples": [
+        [
+          "AIDAstella",
+          "operator",
+          "AIDA Cruises"
+        ]
+      ]
+    },
+    {
+      "id": "test_3",
+      "category": "Athlete",
+      "num_triples": 3,
+      "text": "185 centimetre tall Aleksandr Prudnikov played for the Otkrytiye Arena based FC Spartak, Moscow.",
+      "gold_text": "(Aleksandr Prudnikov | height | 185.0 (centimetres)) | (FC Spartak Moscow | ground | Otkrytiye Arena) | (Aleksandr Prudnikov | club | FC Spartak Moscow)",
+      "gold_triples": [
+        [
+          "Aleksandr Prudnikov",
+          "height",
+          "185.0 (centimetres)"
+        ],
+        [
+          "FC Spartak Moscow",
+          "ground",
+          "Otkrytiye Arena"
+        ],
+        [
+          "Aleksandr Prudnikov",
+          "club",
+          "FC Spartak Moscow"
+        ]
+      ],
+      "pred_text": "(FC Spartak Moscow | ground | Otkrytiye Arena) | (Aleksandr Prudnikov | height | 1.5 (centimetres)) | (Aleksandr Prudnikov | club | FC Spartak Moscow)",
+      "pred_triples": [
+        [
+          "FC Spartak Moscow",
+          "ground",
+          "Otkrytiye Arena"
+        ],
+        [
+          "Aleksandr Prudnikov",
+          "height",
+          "1.5 (centimetres)"
+        ],
+        [
+          "Aleksandr Prudnikov",
+          "club",
+          "FC Spartak Moscow"
+        ]
+      ]
+    },
+    {
+      "id": "test_4",
+      "category": "City",
+      "num_triples": 5,
+      "text": "Ciudad Ayala is a city with population density and population of 1604 and 1777539 respectively, where the leader is called the City Manager. The government type in the city of Ciudad Ayala is council-manager.",
+      "gold_text": "(Ciudad Ayala | populationMetro | 1777539) | (Ciudad Ayala | leaderTitle | City Manager) | (Ciudad Ayala | type | City) | (Ciudad Ayala | populationDensity | 1604.0) | (Ciudad Ayala | governmentType | Council-manager government)",
+      "gold_triples": [
+        [
+          "Ciudad Ayala",
+          "populationMetro",
+          "1777539"
+        ],
+        [
+          "Ciudad Ayala",
+          "leaderTitle",
+          "City Manager"
+        ],
+        [
+          "Ciudad Ayala",
+          "type",
+          "City"
+        ],
+        [
+          "Ciudad Ayala",
+          "populationDensity",
+          "1604.0"
+        ],
+        [
+          "Ciudad Ayala",
+          "governmentType",
+          "Council-manager government"
+        ]
+      ],
+      "pred_text": "(Philippines | leaderTitle | City Administrator) | (AIDAstella | populationDensity | 1299.0 (inhabitants per square kilometre)) | (1. FC Köln | areaCode | 16) | (Dublin | leaderTitle | City Manager)",
+      "pred_triples": [
+        [
+          "Philippines",
+          "leaderTitle",
+          "City Administrator"
+        ],
+        [
+          "AIDAstella",
+          "populationDensity",
+          "1299.0 (inhabitants per square kilometre)"
+        ],
+        [
+          "1. FC Köln",
+          "areaCode",
+          "16"
+        ],
+        [
+          "Dublin",
+          "leaderTitle",
+          "City Manager"
+        ]
+      ]
+    },
+    {
+      "id": "test_5",
+      "category": "MusicalWork",
+      "num_triples": 2,
+      "text": "The album 1969: The Velvet Underground Live is preceded by the Velvet Underground album Squeeze, which was followed by The Quine Tapes.",
+      "gold_text": "(Bootleg Series Volume 1: The Quine Tapes | precededBy | Squeeze (The Velvet Underground album)) | (Squeeze (The Velvet Underground album) | followedBy | 1969: The Velvet Underground Live)",
+      "gold_triples": [
+        [
+          "Bootleg Series Volume 1: The Quine Tapes",
+          "precededBy",
+          "Squeeze (The Velvet Underground album)"
+        ],
+        [
+          "Squeeze (The Velvet Underground album)",
+          "followedBy",
+          "1969: The Velvet Underground Live"
+        ]
+      ],
+      "pred_text": "(Hip hop music | stylisticOrigin | Disco) | (A.F.C. | manager | Siniša Mihajlović) | (A.F.C. | league | Serie A)",
+      "pred_triples": [
+        [
+          "Hip hop music",
+          "stylisticOrigin",
+          "Disco"
+        ],
+        [
+          "A.F.C.",
+          "manager",
+          "Siniša Mihajlović"
+        ],
+        [
+          "A.F.C.",
+          "league",
+          "Serie A"
+        ]
+      ]
+    },
+    {
+      "id": "test_6",
+      "category": "City",
+      "num_triples": 5,
+      "text": "Ciudad Ayala in Mexico with population density of 1604.0 and elevated 1147.0 above sea level is in the PDT time zone. The leader here is called the governator.",
+      "gold_text": "(Ciudad Ayala | populationDensity | 1604.0) | (Ciudad Ayala | leaderTitle | Governator) | (Ciudad Ayala | country | Mexico) | (Ciudad Ayala | elevationAboveTheSeaLevel | 1147.0) | (Ciudad Ayala | timeZone | Pacific Daylight Time)",
+      "gold_triples": [
+        [
+          "Ciudad Ayala",
+          "populationDensity",
+          "1604.0"
+        ],
+        [
+          "Ciudad Ayala",
+          "leaderTitle",
+          "Governator"
+        ],
+        [
+          "Ciudad Ayala",
+          "country",
+          "Mexico"
+        ],
+        [
+          "Ciudad Ayala",
+          "elevationAboveTheSeaLevel",
+          "1147.0"
+        ],
+        [
+          "Ciudad Ayala",
+          "timeZone",
+          "Pacific Daylight Time"
+        ]
+      ],
+      "pred_text": "(Bionico | country | Mexico) | (Mexico | leaderTitle | President of the United States) | (Mexico | leader | P.) | ( Mexico | populationDensity | 1299.0 (inhabitants per square kilometre))",
+      "pred_triples": [
+        [
+          "Bionico",
+          "country",
+          "Mexico"
+        ],
+        [
+          "Mexico",
+          "leaderTitle",
+          "President of the United States"
+        ],
+        [
+          "Mexico",
+          "leader",
+          "P."
+        ],
+        [
+          "Mexico",
+          "populationDensity",
+          "1299.0 (inhabitants per square kilometre)"
+        ]
+      ]
+    },
+    {
+      "id": "test_7",
+      "category": "Scientist",
+      "num_triples": 1,
+      "text": "Olga Bondareva died on December 9, 1991.",
+      "gold_text": "(Olga Bondareva | deathDate | 1991-12-09)",
+      "gold_triples": [
+        [
+          "Olga Bondareva",
+          "deathDate",
+          "1991-12-09"
+        ]
+      ],
+      "pred_text": "(AIDAstella | shipLaidDown | 9-12-09)",
+      "pred_triples": [
+        [
+          "AIDAstella",
+          "shipLaidDown",
+          "9-12-09"
+        ]
+      ]
+    },
+    {
+      "id": "test_8",
+      "category": "Scientist",
+      "num_triples": 3,
+      "text": "Saint Petersburg was founded on May 27, 1703 and has a total area of 1439.0, Olga Bondareva passed away at Saint Petersburg.",
+      "gold_text": "(Saint Petersburg | foundingDate | 1703-05-27) | (Olga Bondareva | deathPlace | Saint Petersburg) | (Saint Petersburg | areaTotal | 1439.0)",
+      "gold_triples": [
+        [
+          "Saint Petersburg",
+          "foundingDate",
+          "1703-05-27"
+        ],
+        [
+          "Olga Bondareva",
+          "deathPlace",
+          "Saint Petersburg"
+        ],
+        [
+          "Saint Petersburg",
+          "areaTotal",
+          "1439.0"
+        ]
+      ],
+      "pred_text": "(AIDAstella | christeningDate | 2013-03-27) | (AIDAstella | length | 253260.0 (millimetres)) | (AIDAstella | deathPlace | Chennai) | (Siege of Petersburg | isPartOfMilitaryConflict | American Civil War)",
+      "pred_triples": [
+        [
+          "AIDAstella",
+          "christeningDate",
+          "2013-03-27"
+        ],
+        [
+          "AIDAstella",
+          "length",
+          "253260.0 (millimetres)"
+        ],
+        [
+          "AIDAstella",
+          "deathPlace",
+          "Chennai"
+        ],
+        [
+          "Siege of Petersburg",
+          "isPartOfMilitaryConflict",
+          "American Civil War"
+        ]
+      ]
+    },
+    {
+      "id": "test_9",
+      "category": "City",
+      "num_triples": 1,
+      "text": "The population density of Ciudad Ayala is 1604.0.",
+      "gold_text": "(Ciudad Ayala | populationDensity | 1604.0)",
+      "gold_triples": [
+        [
+          "Ciudad Ayala",
+          "populationDensity",
+          "1604.0"
+        ]
+      ],
+      "pred_text": "(AIDAstella | density | 16.04 (gramPerCubicCentimetres))",
+      "pred_triples": [
+        [
+          "AIDAstella",
+          "density",
+          "16.04 (gramPerCubicCentimetres)"
+        ]
+      ]
+    },
+    {
+      "id": "test_10",
+      "category": "Athlete",
+      "num_triples": 1,
+      "text": "Piotr Hallmann was born on August 25, 1987.",
+      "gold_text": "(Piotr Hallmann | birthDate | 1987-08-25)",
+      "gold_triples": [
+        [
+          "Piotr Hallmann",
+          "birthDate",
+          "1987-08-25"
+        ]
+      ],
+      "pred_text": "(Adisham Hall | completionDate | 1987) | (Adisham Hall | buildingStartDate | 1987)",
+      "pred_triples": [
+        [
+          "Adisham Hall",
+          "completionDate",
+          "1987"
+        ],
+        [
+          "Adisham Hall",
+          "buildingStartDate",
+          "1987"
+        ]
+      ]
+    },
+    {
+      "id": "test_11",
+      "category": "Scientist",
+      "num_triples": 1,
+      "text": "The Darlington town has an area code of 01325.",
+      "gold_text": "(Darlington | areaCode | 01325)",
+      "gold_triples": [
+        [
+          "Darlington",
+          "areaCode",
+          "01325"
+        ]
+      ],
+      "pred_text": "(ALV X-3 | areaCode |25)",
+      "pred_triples": [
+        [
+          "ALV X-3",
+          "areaCode",
+          "25"
+        ]
+      ]
+    },
+    {
+      "id": "test_12",
+      "category": "Monument",
+      "num_triples": 6,
+      "text": "Pennsylvania's Franklin County is found to the west of Adams County, Pennsylvania and Pennsylvania's Cumberland County is to the north. A monument to the 11th Mississippi Infantry was erected in Adams County in the year 2000 in the municipality of Gettysburg and this monument is categorised as a contributing property.",
+      "gold_text": "(Adams County, Pennsylvania | hasToItsWest | Franklin County, Pennsylvania) | (11th Mississippi Infantry Monument | established | 2000) | (11th Mississippi Infantry Monument | location | Adams County, Pennsylvania) | (11th Mississippi Infantry Monument | municipality | Gettysburg, Pennsylvania) | (11th Mississippi Infantry Monument | category | Contributing property) | (Adams County, Pennsylvania | hasToItsNorth | Cumberland County, Pennsylvania)",
+      "gold_triples": [
+        [
+          "Adams County, Pennsylvania",
+          "hasToItsWest",
+          "Franklin County, Pennsylvania"
+        ],
+        [
+          "11th Mississippi Infantry Monument",
+          "established",
+          "2000"
+        ],
+        [
+          "11th Mississippi Infantry Monument",
+          "location",
+          "Adams County, Pennsylvania"
+        ],
+        [
+          "11th Mississippi Infantry Monument",
+          "municipality",
+          "Gettysburg, Pennsylvania"
+        ],
+        [
+          "11th Mississippi Infantry Monument",
+          "category",
+          "Contributing property"
+        ],
+        [
+          "Adams County, Pennsylvania",
+          "hasToItsNorth",
+          "Cumberland County, Pennsylvania"
+        ]
+      ],
+      "pred_text": "(Adams County, Pennsylvania | hasToItsWest | Franklin County, Pennsylvania) | (Adams County, Pennsylvania | hasToItsSoutheast | Carroll County, Maryland) | (11th Mississippi Infantry Monument | established | 2000) | (Adams County, Pennsylvania | hasToItsNorth | Cumberland County, Pennsylvania) | (11th Mississippi Infantry Monument | category | Contributing property) | (11th Mississippi Infantry Monument | municipality | Gettysburg, Pennsylvania) | (11th Mississippi Infantry Monument | location | Adams County, Pennsylvania)",
+      "pred_triples": [
+        [
+          "Adams County, Pennsylvania",
+          "hasToItsWest",
+          "Franklin County, Pennsylvania"
+        ],
+        [
+          "Adams County, Pennsylvania",
+          "hasToItsSoutheast",
+          "Carroll County, Maryland"
+        ],
+        [
+          "11th Mississippi Infantry Monument",
+          "established",
+          "2000"
+        ],
+        [
+          "Adams County, Pennsylvania",
+          "hasToItsNorth",
+          "Cumberland County, Pennsylvania"
+        ],
+        [
+          "11th Mississippi Infantry Monument",
+          "category",
+          "Contributing property"
+        ],
+        [
+          "11th Mississippi Infantry Monument",
+          "municipality",
+          "Gettysburg, Pennsylvania"
+        ],
+        [
+          "11th Mississippi Infantry Monument",
+          "location",
+          "Adams County, Pennsylvania"
+        ]
+      ]
+    },
+    {
+      "id": "test_13",
+      "category": "Artist",
+      "num_triples": 1,
+      "text": "The official language of Israel is modern Hebrew.",
+      "gold_text": "(Israel | officialLanguage | Modern Hebrew)",
+      "gold_triples": [
+        [
+          "Israel",
+          "officialLanguage",
+          "Modern Hebrew"
+        ]
+      ],
+      "pred_text": "(Philippines | officialLanguage | Filipino language)",
+      "pred_triples": [
+        [
+          "Philippines",
+          "officialLanguage",
+          "Filipino language"
+        ]
+      ]
+    },
+    {
+      "id": "test_14",
+      "category": "Airport",
+      "num_triples": 3,
+      "text": "ENAIRE is the operating organisation for Adolfo Suarez Madrid-Barajas airport. This airport is situated 610 meters above sea level in Alcobendas.",
+      "gold_text": "(Adolfo Suárez Madrid–Barajas Airport | operatingOrganisation | ENAIRE) | (Adolfo Suárez Madrid–Barajas Airport | location | Alcobendas) | (Adolfo Suárez Madrid–Barajas Airport | elevationAboveTheSeaLevel | 610.0)",
+      "gold_triples": [
+        [
+          "Adolfo Suárez Madrid–Barajas Airport",
+          "operatingOrganisation",
+          "ENAIRE"
+        ],
+        [
+          "Adolfo Suárez Madrid–Barajas Airport",
+          "location",
+          "Alcobendas"
+        ],
+        [
+          "Adolfo Suárez Madrid–Barajas Airport",
+          "elevationAboveTheSeaLevel",
+          "610.0"
+        ]
+      ],
+      "pred_text": "(Adolfo Suárez Madrid–Barajas Airport | location | Alcobendas) | (Adolfo Suárez Madrid–Barajas Airport | elevationAboveTheSeaLevel | 610.0) | (Adolfo Suárez Madrid–Barajas Airport | operatingOrganisation | ENAIRE)",
+      "pred_triples": [
+        [
+          "Adolfo Suárez Madrid–Barajas Airport",
+          "location",
+          "Alcobendas"
+        ],
+        [
+          "Adolfo Suárez Madrid–Barajas Airport",
+          "elevationAboveTheSeaLevel",
+          "610.0"
+        ],
+        [
+          "Adolfo Suárez Madrid–Barajas Airport",
+          "operatingOrganisation",
+          "ENAIRE"
+        ]
+      ]
+    },
+    {
+      "id": "test_15",
+      "category": "Company",
+      "num_triples": 2,
+      "text": "GMA New Media, a company founded on 01-01-2000 are manufacturers of mobile applications.",
+      "gold_text": "(GMA New Media | foundingDate | 2000-01-01) | (GMA New Media | product | Mobile Applications)",
+      "gold_triples": [
+        [
+          "GMA New Media",
+          "foundingDate",
+          "2000-01-01"
+        ],
+        [
+          "GMA New Media",
+          "product",
+          "Mobile Applications"
+        ]
+      ],
+      "pred_text": "(GMA New Media | foundingDate | 2000-01-01) | (GMA New Media | product | Mobile Applications)",
+      "pred_triples": [
+        [
+          "GMA New Media",
+          "foundingDate",
+          "2000-01-01"
+        ],
+        [
+          "GMA New Media",
+          "product",
+          "Mobile Applications"
+        ]
+      ]
+    },
+    {
+      "id": "test_16",
+      "category": "Company",
+      "num_triples": 4,
+      "text": "Hypermarcas is a pharmaceutical company located in Sao Paulo, Brazil. Brazil is 8514837.14 square kilometers in size.",
+      "gold_text": "(Hypermarcas | location | São Paulo) | (Brazil | areaTotal | 8514837.14 (square kilometres)) | (Hypermarcas | location | Brazil) | (Hypermarcas | industry | Pharmaceuticals)",
+      "gold_triples": [
+        [
+          "Hypermarcas",
+          "location",
+          "São Paulo"
+        ],
+        [
+          "Brazil",
+          "areaTotal",
+          "8514837.14 (square kilometres)"
+        ],
+        [
+          "Hypermarcas",
+          "location",
+          "Brazil"
+        ],
+        [
+          "Hypermarcas",
+          "industry",
+          "Pharmaceuticals"
+        ]
+      ],
+      "pred_text": "(Hypermarcas | location | Brazil) | (Hypermarcas | product | Drugs) | (Hypermarcas | industry | Pharmaceuticals) | (Hypermarcas | location | São Paulo)",
+      "pred_triples": [
+        [
+          "Hypermarcas",
+          "location",
+          "Brazil"
+        ],
+        [
+          "Hypermarcas",
+          "product",
+          "Drugs"
+        ],
+        [
+          "Hypermarcas",
+          "industry",
+          "Pharmaceuticals"
+        ],
+        [
+          "Hypermarcas",
+          "location",
+          "São Paulo"
+        ]
+      ]
+    },
+    {
+      "id": "test_17",
+      "category": "MusicalWork",
+      "num_triples": 3,
+      "text": "The Quine Tapes are Rock music genre preceded by the album Squeeze, and Squeeze was preceded by the album Andy Warhol's Velvet Underground Featuring Nico.",
+      "gold_text": "(Bootleg Series Volume 1: The Quine Tapes | genre | Rock music) | (Bootleg Series Volume 1: The Quine Tapes | precededBy | Squeeze (The Velvet Underground album)) | (Squeeze (The Velvet Underground album) | precededBy | Andy Warhol's Velvet Underground Featuring Nico)",
+      "gold_triples": [
+        [
+          "Bootleg Series Volume 1: The Quine Tapes",
+          "genre",
+          "Rock music"
+        ],
+        [
+          "Bootleg Series Volume 1: The Quine Tapes",
+          "precededBy",
+          "Squeeze (The Velvet Underground album)"
+        ],
+        [
+          "Squeeze (The Velvet Underground album)",
+          "precededBy",
+          "Andy Warhol's Velvet Underground Featuring Nico"
+        ]
+      ],
+      "pred_text": "(Rock music | musicFusionGenre | Bhangra (music)) | (Country music | instrument | Banjo) | (Al Anderson (NRBQ band) | genre | Rock music) | (Rock music | stylisticOrigin | Country music)",
+      "pred_triples": [
+        [
+          "Rock music",
+          "musicFusionGenre",
+          "Bhangra (music)"
+        ],
+        [
+          "Country music",
+          "instrument",
+          "Banjo"
+        ],
+        [
+          "Al Anderson (NRBQ band)",
+          "genre",
+          "Rock music"
+        ],
+        [
+          "Rock music",
+          "stylisticOrigin",
+          "Country music"
+        ]
+      ]
+    },
+    {
+      "id": "test_18",
+      "category": "University",
+      "num_triples": 4,
+      "text": "Dr. G. P. Prabhukumar is the director of the Acharya Institute of Technology which is located at Soldevanahalli, Acharya Dr. Sarvapalli Radhakrishnan Road, Hessarghatta Main Road, Bangalore - 560090 in India and is affiliated with Visvesvaraya Technological University.",
+      "gold_text": "(Acharya Institute of Technology | campus | In Soldevanahalli, Acharya Dr. Sarvapalli Radhakrishnan Road, Hessarghatta Main Road, Bangalore – 560090.) | (Acharya Institute of Technology | director | Dr. G. P. Prabhukumar) | (Acharya Institute of Technology | affiliation | Visvesvaraya Technological University) | (Acharya Institute of Technology | country | India)",
+      "gold_triples": [
+        [
+          "Acharya Institute of Technology",
+          "campus",
+          "In Soldevanahalli, Acharya Dr. Sarvapalli Radhakrishnan Road, Hessarghatta Main Road, Bangalore – 560090."
+        ],
+        [
+          "Acharya Institute of Technology",
+          "director",
+          "Dr. G. P. Prabhukumar"
+        ],
+        [
+          "Acharya Institute of Technology",
+          "affiliation",
+          "Visvesvaraya Technological University"
+        ],
+        [
+          "Acharya Institute of Technology",
+          "country",
+          "India"
+        ]
+      ],
+      "pred_text": "(Acharya Institute of Technology | city | Bangalore) | (Acharya Institute of Technology | director | Dr. G. P. Prabhukumar) | (Acharya Institute of Technology | country | India) | (Acharya Institute of Technology | campus | In Soldevanahalli, Acharya Dr. Sarvapalli Radhakrishnan Road, Hessarghatta Main Road, Bangalore – 560090.) | (Acharya Institute of Technology | affiliation | Visvesvaraya Technological University)",
+      "pred_triples": [
+        [
+          "Acharya Institute of Technology",
+          "city",
+          "Bangalore"
+        ],
+        [
+          "Acharya Institute of Technology",
+          "director",
+          "Dr. G. P. Prabhukumar"
+        ],
+        [
+          "Acharya Institute of Technology",
+          "country",
+          "India"
+        ],
+        [
+          "Acharya Institute of Technology",
+          "campus",
+          "In Soldevanahalli, Acharya Dr. Sarvapalli Radhakrishnan Road, Hessarghatta Main Road, Bangalore – 560090."
+        ],
+        [
+          "Acharya Institute of Technology",
+          "affiliation",
+          "Visvesvaraya Technological University"
+        ]
+      ]
+    },
+    {
+      "id": "test_19",
+      "category": "Politician",
+      "num_triples": 3,
+      "text": "Abraham A. Ribicoff was born and died in the United States where African Americans are an ethnic group.",
+      "gold_text": "(Abraham A. Ribicoff | deathPlace | United States) | (Abraham A. Ribicoff | birthPlace | United States) | (United States | ethnicGroup | African Americans)",
+      "gold_triples": [
+        [
+          "Abraham A. Ribicoff",
+          "deathPlace",
+          "United States"
+        ],
+        [
+          "Abraham A. Ribicoff",
+          "birthPlace",
+          "United States"
+        ],
+        [
+          "United States",
+          "ethnicGroup",
+          "African Americans"
+        ]
+      ],
+      "pred_text": "(Abraham A. Ribicoff | deathPlace | United States) | (Abraham A. Ribicoff | birthPlace | United States) | (United States | ethnicGroup | African Americans)",
+      "pred_triples": [
+        [
+          "Abraham A. Ribicoff",
+          "deathPlace",
+          "United States"
+        ],
+        [
+          "Abraham A. Ribicoff",
+          "birthPlace",
+          "United States"
+        ],
+        [
+          "United States",
+          "ethnicGroup",
+          "African Americans"
+        ]
+      ]
+    }
+  ]
+}
