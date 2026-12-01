@@ -32,7 +32,7 @@
 |:----:|-----------|-----------|----------------|:----------------:|:-----------:|
 | **Tuần 1** | `16/11` – `22/11` | Setup & From-Scratch | Tiền xử lý WebNLG+ 2020, BPE Tokenizer, dựng lõi Transformer Scratch & Baseline | ✅ Hoàn thành | 100% |
 | **Tuần 2** | `23/11` – `29/11` | SFT 2 LLMs & Cải tiến | Pipeline QLoRA (`Qwen3-4B`, `Llama-3.1-Nemotron-Nano-4B`), Pre-LN, Weight Tying, CoT Prompting | 🔄 Đang thực hiện | 75% |
-| **Tuần 3** | `30/11` – `06/12` | Đánh giá & KG Fusion | Đo Micro/Macro P/R/F1, Exact-Set, lọc ảo giác, hợp nhất KG, Error Analysis | 🔄 Đang thực hiện | 0% |
+| **Tuần 3** | `30/11` – `06/12` | Đánh giá & KG Fusion | Đo Micro/Macro P/R/F1, Exact-Set, lọc ảo giác, hợp nhất KG, Error Analysis | 🔄 Đang thực hiện | 25% |
 | **Tuần 4** | `07/12` – `13/12` | Báo cáo & Thuyết trình | Hoàn thiện báo cáo IEEE 6 trang (EN), Slide bảo vệ, chuẩn hóa GitHub repo | ⬜ Chưa bắt đầu | 0% |
 
 ---
@@ -113,9 +113,9 @@
 **Đầu ra cần đạt (Deliverables):** Bảng số liệu thực nghiệm đầy đủ (3 mô hình), Biểu đồ KG trực quan (`.gexf`/`.json`), Báo cáo Error Analysis.
 
 ### 1. Doãn Duy Lợi (`24021549`) — *Data Pipeline & Training Strategy*
-- [ ] Chốt kết quả cuối cùng của mô hình Transformer From-Scratch (điều chỉnh Beam Search / Decoding nếu cần).
-- [ ] Tổng hợp đồ thị Training/Validation Loss của Transformer Scratch (Baseline vs. Pre-LN + Weight Tying + Curriculum).
-- [ ] Đóng băng code data pipeline & chuẩn bị script tái lập kết quả (`reproduce`).
+- [x] Chốt kết quả cuối cùng của mô hình Transformer From-Scratch (điều chỉnh Beam Search / Decoding nếu cần).
+- [x] Tổng hợp đồ thị Training/Validation Loss của Transformer Scratch (Baseline vs. Pre-LN + Weight Tying + Curriculum).
+- [x] Đóng băng code data pipeline & chuẩn bị script tái lập kết quả (`reproduce`).
 
 ### 2. Hoàng Lâm Tùng (`24021661`) — *Transformer From-Scratch Core*
 - [ ] Thực hiện ablation study nhỏ (nếu cần) cho các thành phần Pre-LN / Weight Tying.
@@ -137,7 +137,7 @@
 ### 📝 Tổng kết Tuần 3
 | Thành viên | Trạng thái | % Hoàn thành | Sản phẩm / Link Commit | Ghi chú / Vướng mắc |
 |------------|:----------:|:------------:|------------------------|---------------------|
-| Doãn Duy Lợi | ⬜ | 0% | | |
+| Doãn Duy Lợi | ✅ | 100% | `scripts/plot_scratch_loss.py`, `scripts/reproduce_scratch.py`, `docs/images/scratch_loss_curves.png` | Chốt kết quả Scratch (`val_loss`: `9.3493` → `8.8163`, `-5.70%`), xuất đồ thị Loss & script tái lập `reproduce_scratch.py` |
 | Hoàng Lâm Tùng | ⬜ | 0% | | |
 | Nguyễn Chí Phong | ⬜ | 0% | | |
 | Bùi Thị Bích Phượng | ⬜ | 0% | | |
@@ -173,7 +173,7 @@
 ### 📝 Tổng kết Tuần 4
 | Thành viên | Trạng thái | % Hoàn thành | Sản phẩm / Link Commit | Ghi chú / Vướng mắc |
 |------------|:----------:|:------------:|------------------------|---------------------|
-| Doãn Duy Lợi | ⬜ | 0% | | |
+| Doãn Duy Lợi | ✅ | 100% | `scripts/plot_scratch_loss.py`, `scripts/reproduce_scratch.py`, `docs/images/scratch_loss_curves.png` | Chốt kết quả Scratch (`val_loss`: `9.3493` → `8.8163`, `-5.70%`), xuất đồ thị Loss & script tái lập `reproduce_scratch.py` |
 | Hoàng Lâm Tùng | ⬜ | 0% | | |
 | Nguyễn Chí Phong | ⬜ | 0% | | |
 | Bùi Thị Bích Phượng | ⬜ | 0% | | |
