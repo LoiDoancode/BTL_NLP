@@ -28,7 +28,9 @@ def main() -> None:
     parser.add_argument("--n-heads", type=int, default=4)
     parser.add_argument("--num-layers", type=int, default=2)
     parser.add_argument("--max-steps", type=int, default=10)
-    parser.add_argument("--skip-train", action="store_true", help="Skip training and only compare/plot.")
+    parser.add_argument(
+        "--skip-train", action="store_true", help="Skip training and only compare/plot."
+    )
     parser.add_argument("--dry-run", action="store_true", help="Print commands without executing.")
     args = parser.parse_args()
 

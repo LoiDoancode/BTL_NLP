@@ -27,8 +27,17 @@ def plot_loss_curves(comparison_path: Path, out_path: Path) -> None:
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.2), dpi=200, sharey=True)
 
     # Panel 1: Training Loss
-    axes[0].plot(epochs, base_train, marker="o", linestyle="--", color="#64748b", label="Baseline (Post-LN)")
-    axes[0].plot(epochs, imp_train, marker="s", linewidth=2, color="#2563eb", label="Improved (Pre-LN + WT + Curriculum)")
+    axes[0].plot(
+        epochs, base_train, marker="o", linestyle="--", color="#64748b", label="Baseline (Post-LN)"
+    )
+    axes[0].plot(
+        epochs,
+        imp_train,
+        marker="s",
+        linewidth=2,
+        color="#2563eb",
+        label="Improved (Pre-LN + WT + Curriculum)",
+    )
     axes[0].set_title("Training Loss (WebNLG+ 2020)")
     axes[0].set_xlabel("Epoch")
     axes[0].set_ylabel("Cross-Entropy Loss")
@@ -37,8 +46,22 @@ def plot_loss_curves(comparison_path: Path, out_path: Path) -> None:
     axes[0].legend(fontsize=8.5)
 
     # Panel 2: Validation Loss
-    axes[1].plot(epochs, base_val, marker="o", linestyle="--", color="#64748b", label=f"Baseline (best={data['baseline']['best_val_loss']:.4f})")
-    axes[1].plot(epochs, imp_val, marker="s", linewidth=2, color="#16a34a", label=f"Improved (best={data['improved']['best_val_loss']:.4f})")
+    axes[1].plot(
+        epochs,
+        base_val,
+        marker="o",
+        linestyle="--",
+        color="#64748b",
+        label=f"Baseline (best={data['baseline']['best_val_loss']:.4f})",
+    )
+    axes[1].plot(
+        epochs,
+        imp_val,
+        marker="s",
+        linewidth=2,
+        color="#16a34a",
+        label=f"Improved (best={data['improved']['best_val_loss']:.4f})",
+    )
     axes[1].set_title("Validation Loss (WebNLG+ 2020)")
     axes[1].set_xlabel("Epoch")
     axes[1].set_xticks(epochs)
@@ -46,7 +69,11 @@ def plot_loss_curves(comparison_path: Path, out_path: Path) -> None:
     axes[1].legend(fontsize=8.5)
 
     delta_pct = data["delta"]["best_val_loss_rel_pct"]
-    fig.suptitle(f"Transformer From-Scratch: Baseline vs. Improved (Val Loss {delta_pct:.2f}%)", fontsize=11, fontweight="bold")
+    fig.suptitle(
+        f"Transformer From-Scratch: Baseline vs. Improved (Val Loss {delta_pct:.2f}%)",
+        fontsize=11,
+        fontweight="bold",
+    )
     fig.tight_layout()
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
