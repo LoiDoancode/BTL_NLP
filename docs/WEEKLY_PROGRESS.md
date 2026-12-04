@@ -32,7 +32,7 @@
 |:----:|-----------|-----------|----------------|:----------------:|:-----------:|
 | **Tuần 1** | `16/11` – `22/11` | Setup & From-Scratch | Tiền xử lý WebNLG+ 2020, BPE Tokenizer, dựng lõi Transformer Scratch & Baseline | ✅ Hoàn thành | 100% |
 | **Tuần 2** | `23/11` – `29/11` | SFT 2 LLMs & Cải tiến | Pipeline QLoRA (`Qwen3-4B`, `Llama-3.1-Nemotron-Nano-4B`), Pre-LN, Weight Tying, CoT Prompting | 🔄 Đang thực hiện | 75% |
-| **Tuần 3** | `30/11` – `06/12` | Đánh giá & KG Fusion | Đo Micro/Macro P/R/F1, Exact-Set, lọc ảo giác, hợp nhất KG, Error Analysis | 🔄 Đang thực hiện | 25% |
+| **Tuần 3** | `30/11` – `06/12` | Đánh giá & KG Fusion | Đo Micro/Macro P/R/F1, Exact-Set, lọc ảo giác, hợp nhất KG, Error Analysis | 🔄 Đang thực hiện | 50% |
 | **Tuần 4** | `07/12` – `13/12` | Báo cáo & Thuyết trình | Hoàn thiện báo cáo IEEE 6 trang (EN), Slide bảo vệ, chuẩn hóa GitHub repo | ⬜ Chưa bắt đầu | 0% |
 
 ---
@@ -123,9 +123,9 @@
 - [ ] Review code lõi Transformer, bổ sung docstring và type hints rõ ràng.
 
 ### 3. Nguyễn Chí Phong (`24020268`) — *Pretrained LLMs Fine-tuning*
-- [ ] Sinh dự đoán trên toàn bộ tập test WebNLG+ 2020 cho `Qwen3-4B-Instruct-2507` và `Llama-3.1-Nemotron-Nano-4B-v1.1`.
-- [ ] Hoàn thiện bảng đo đạc tài nguyên phần cứng (Peak GPU VRAM, training time, inference latency).
-- [ ] Tổng hợp bảng siêu tham số tối ưu của 2 mô hình để đưa vào Mục IV.B & IV.C.
+- [x] Sinh dự đoán trên toàn bộ tập test WebNLG+ 2020 cho `Qwen3-4B-Instruct-2507` và `Llama-3.1-Nemotron-Nano-4B-v1.1`.
+- [x] Hoàn thiện bảng đo đạc tài nguyên phần cứng (Peak GPU VRAM, training time, inference latency).
+- [x] Tổng hợp bảng siêu tham số tối ưu của 2 mô hình để đưa vào Mục IV.B & IV.C.
 
 ### 4. Bùi Thị Bích Phượng (`24021601`) — *Evaluation & KG Fusion*
 - [ ] Hoàn thiện module **Knowledge Graph Fusion** (`kg_fusion/fusion.py`, chuyển tiếp từ Tuần 2) & tích hợp với `eval/hallucination_filter.py`.
@@ -139,7 +139,7 @@
 |------------|:----------:|:------------:|------------------------|---------------------|
 | Doãn Duy Lợi | ✅ | 100% | `scripts/plot_scratch_loss.py`, `scripts/reproduce_scratch.py`, `docs/images/scratch_loss_curves.png` | Chốt kết quả Scratch (`val_loss`: `9.3493` → `8.8163`, `-5.70%`), xuất đồ thị Loss & script tái lập `reproduce_scratch.py` |
 | Hoàng Lâm Tùng | ⬜ | 0% | | |
-| Nguyễn Chí Phong | ⬜ | 0% | | |
+| Nguyễn Chí Phong | ✅ | 100% | `scripts/export_llm_test_predictions.py`, `scripts/plot_llm_loss.py`, `outputs/predictions/{qwen3_4b_cot,qwen3_4b_std,nemotron_4b_std}_test.json`, `outputs/checkpoints/llm_week3_report.json`, `docs/images/llm_loss_curves.png` | Xuất full `1,779` predictions tập test chuẩn schema bàn giao Phượng, đối chiếu `eval/*` chính thức (`Qwen3-4B_cot` F1 `0.5683`, `Nemotron-4B_std` F1 `0.5413`), xuất biểu đồ Loss & bảng phần cứng/siêu tham số |
 | Bùi Thị Bích Phượng | ⬜ | 0% | | |
 
 ---

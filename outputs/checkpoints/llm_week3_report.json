@@ -1,0 +1,247 @@
+{
+  "exported_test_predictions": {
+    "Qwen__Qwen3-4B-Instruct-2507_cot": "outputs/predictions/qwen3_4b_cot_test.json",
+    "Qwen__Qwen3-4B-Instruct-2507_std": "outputs/predictions/qwen3_4b_std_test.json",
+    "nvidia__Llama-3.1-Nemotron-Nano-4B-v1.1_std": "outputs/predictions/nemotron_4b_std_test.json"
+  },
+  "hardware_cost_table": [
+    {
+      "run_tag": "Qwen__Qwen3-4B-Instruct-2507_cot",
+      "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+      "gpu_name": "NVIDIA GeForce RTX 4090",
+      "total_params_b": 4.1546,
+      "trainable_params": 132120576,
+      "trainable_pct": 3.1801,
+      "lora_r": 64,
+      "lora_alpha": 128,
+      "use_cot": true,
+      "load_vram_4bit_gb": 3.746,
+      "probe_vram_bs2_gb": 6.393,
+      "train_peak_vram_gb": 13.445,
+      "train_time_sec": 2909.42,
+      "infer_peak_vram_gb": 7.352,
+      "infer_total_sec": 245.74,
+      "infer_ms_per_sample": 138.14
+    },
+    {
+      "run_tag": "Qwen__Qwen3-4B-Instruct-2507_std",
+      "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+      "gpu_name": "NVIDIA GeForce RTX 4090",
+      "total_params_b": 4.1546,
+      "trainable_params": 132120576,
+      "trainable_pct": 3.1801,
+      "lora_r": 64,
+      "lora_alpha": 128,
+      "use_cot": false,
+      "load_vram_4bit_gb": 3.746,
+      "probe_vram_bs2_gb": 6.393,
+      "train_peak_vram_gb": 18.277,
+      "train_time_sec": 2237.62,
+      "infer_peak_vram_gb": 6.249,
+      "infer_total_sec": 166.25,
+      "infer_ms_per_sample": 93.45
+    },
+    {
+      "run_tag": "Qwen__Qwen3-4B-Instruct-2507_r16",
+      "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+      "gpu_name": "NVIDIA GeForce RTX 4090",
+      "total_params_b": 4.0555,
+      "trainable_params": 33030144,
+      "trainable_pct": 0.8145,
+      "lora_r": 16,
+      "lora_alpha": 32,
+      "use_cot": false,
+      "load_vram_4bit_gb": 3.746,
+      "probe_vram_bs2_gb": 6.393,
+      "train_peak_vram_gb": 17.742,
+      "train_time_sec": 2193.21,
+      "infer_peak_vram_gb": 5.877,
+      "infer_total_sec": 162.78,
+      "infer_ms_per_sample": 91.5
+    },
+    {
+      "run_tag": "nvidia__Llama-3.1-Nemotron-Nano-4B-v1.1_std",
+      "model_id": "nvidia/Llama-3.1-Nemotron-Nano-4B-v1.1",
+      "gpu_name": "NVIDIA GeForce RTX 4090",
+      "total_params_b": 4.6344,
+      "trainable_params": 121634816,
+      "trainable_pct": 2.6246,
+      "lora_r": 64,
+      "lora_alpha": 128,
+      "use_cot": false,
+      "load_vram_4bit_gb": 3.37,
+      "probe_vram_bs2_gb": 7.547,
+      "train_peak_vram_gb": 16.624,
+      "train_time_sec": 2110.52,
+      "infer_peak_vram_gb": 6.55,
+      "infer_total_sec": 156.48,
+      "infer_ms_per_sample": 87.96
+    }
+  ],
+  "official_eval_verification": [
+    {
+      "run_tag": "Qwen__Qwen3-4B-Instruct-2507_few_shot",
+      "raw": {
+        "micro_precision": 0.2666,
+        "micro_recall": 0.2749,
+        "micro_f1": 0.2706,
+        "macro_f1": 0.2802,
+        "exact_set_accuracy": 0.0961,
+        "unparseable_rate": 0.0006
+      },
+      "after_hallucination_filter": {
+        "micro_precision": 0.2548,
+        "micro_recall": 0.2245,
+        "micro_f1": 0.2387,
+        "exact_set_accuracy": 0.0663,
+        "rejected_triples": 846,
+        "rejected_rate": 0.1455
+      }
+    },
+    {
+      "run_tag": "nvidia__Llama-3.1-Nemotron-Nano-4B-v1.1_few_shot",
+      "raw": {
+        "micro_precision": 0.0343,
+        "micro_recall": 0.0378,
+        "micro_f1": 0.0359,
+        "macro_f1": 0.0443,
+        "exact_set_accuracy": 0.0152,
+        "unparseable_rate": 0.0157
+      },
+      "after_hallucination_filter": {
+        "micro_precision": 0.066,
+        "micro_recall": 0.03,
+        "micro_f1": 0.0412,
+        "exact_set_accuracy": 0.0141,
+        "rejected_triples": 3656,
+        "rejected_rate": 0.5882
+      }
+    },
+    {
+      "run_tag": "nvidia__Llama-3.1-Nemotron-Nano-4B-v1.1_std",
+      "raw": {
+        "micro_precision": 0.5322,
+        "micro_recall": 0.5506,
+        "micro_f1": 0.5413,
+        "macro_f1": 0.5306,
+        "exact_set_accuracy": 0.3142,
+        "unparseable_rate": 0.0
+      },
+      "after_hallucination_filter": {
+        "micro_precision": 0.629,
+        "micro_recall": 0.3869,
+        "micro_f1": 0.4791,
+        "exact_set_accuracy": 0.1625,
+        "rejected_triples": 2365,
+        "rejected_rate": 0.4054
+      }
+    },
+    {
+      "run_tag": "Qwen__Qwen3-4B-Instruct-2507_r16",
+      "raw": {
+        "micro_precision": 0.5408,
+        "micro_recall": 0.5684,
+        "micro_f1": 0.5543,
+        "macro_f1": 0.5563,
+        "exact_set_accuracy": 0.3479,
+        "unparseable_rate": 0.0006
+      },
+      "after_hallucination_filter": {
+        "micro_precision": 0.6521,
+        "micro_recall": 0.3962,
+        "micro_f1": 0.4929,
+        "exact_set_accuracy": 0.1754,
+        "rejected_triples": 2500,
+        "rejected_rate": 0.4219
+      }
+    },
+    {
+      "run_tag": "Qwen__Qwen3-4B-Instruct-2507_std",
+      "raw": {
+        "micro_precision": 0.5478,
+        "micro_recall": 0.57,
+        "micro_f1": 0.5587,
+        "macro_f1": 0.5523,
+        "exact_set_accuracy": 0.3558,
+        "unparseable_rate": 0.0
+      },
+      "after_hallucination_filter": {
+        "micro_precision": 0.667,
+        "micro_recall": 0.3985,
+        "micro_f1": 0.4989,
+        "exact_set_accuracy": 0.1804,
+        "rejected_triples": 2498,
+        "rejected_rate": 0.4258
+      }
+    },
+    {
+      "run_tag": "Qwen__Qwen3-4B-Instruct-2507_cot",
+      "raw": {
+        "micro_precision": 0.5633,
+        "micro_recall": 0.5733,
+        "micro_f1": 0.5683,
+        "macro_f1": 0.5575,
+        "exact_set_accuracy": 0.3485,
+        "unparseable_rate": 0.0006
+      },
+      "after_hallucination_filter": {
+        "micro_precision": 0.6711,
+        "micro_recall": 0.3985,
+        "micro_f1": 0.5001,
+        "exact_set_accuracy": 0.1731,
+        "rejected_triples": 2391,
+        "rejected_rate": 0.4166
+      }
+    }
+  ],
+  "optimal_hyperparameters": {
+    "shared": {
+      "quantization": "4-bit NF4 + Double Quantization (bfloat16 compute)",
+      "target_modules": [
+        "q_proj",
+        "k_proj",
+        "v_proj",
+        "o_proj",
+        "gate_proj",
+        "up_proj",
+        "down_proj"
+      ],
+      "lora_r": 64,
+      "lora_alpha": 128,
+      "lora_dropout": 0.05,
+      "optimizer": "paged_adamw_8bit",
+      "learning_rate": 0.0002,
+      "lr_scheduler": "cosine (warmup_ratio=0.05)",
+      "weight_decay": 0.01,
+      "effective_batch_size": 32,
+      "epochs": 1,
+      "max_seq_length": 512,
+      "loss_masking": "Target-Only (label = -100 on prompt & padding)",
+      "triplet_ordering": "Subject-Order Canonical Sorting",
+      "decoding": "Greedy (do_sample=False, batch_size=64)",
+      "seed": 42
+    },
+    "models": [
+      {
+        "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+        "architecture": "Qwen3ForCausalLM",
+        "base_params_b": 4.0225,
+        "best_variant": "Qwen__Qwen3-4B-Instruct-2507_cot",
+        "prompting": "Entity-First CoT (Entities -> Triples)",
+        "train_micro_batch_size": 8,
+        "grad_accum_steps": 4,
+        "max_new_tokens": 256
+      },
+      {
+        "model_id": "nvidia/Llama-3.1-Nemotron-Nano-4B-v1.1",
+        "architecture": "LlamaForCausalLM",
+        "base_params_b": 4.5127,
+        "best_variant": "nvidia__Llama-3.1-Nemotron-Nano-4B-v1.1_std",
+        "prompting": "Standard (detailed thinking off)",
+        "train_micro_batch_size": 16,
+        "grad_accum_steps": 2,
+        "max_new_tokens": 160
+      }
+    ]
+  }
+}
