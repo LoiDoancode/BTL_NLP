@@ -12,7 +12,7 @@ import torch.nn as nn
 class ScaledDotProductAttention(nn.Module):
     """Tính Scaled Dot-Product Attention: softmax((Q K^T) / sqrt(d_k) + M) V."""
 
-    def __init__(self, dropout: float = 0.1):
+    def __init__(self, dropout: float = 0.1) -> None:
         super().__init__()
         self.dropout = nn.Dropout(dropout)
 
@@ -52,7 +52,7 @@ class ScaledDotProductAttention(nn.Module):
 class MultiHeadAttention(nn.Module):
     """Multi-Head Attention theo Vaswani et al. (2017) bằng PyTorch thuần."""
 
-    def __init__(self, d_model: int = 512, n_heads: int = 8, dropout: float = 0.1):
+    def __init__(self, d_model: int = 512, n_heads: int = 8, dropout: float = 0.1) -> None:
         super().__init__()
         assert d_model % n_heads == 0, "d_model must be divisible by n_heads"
         self.d_model = d_model

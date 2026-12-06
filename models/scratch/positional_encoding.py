@@ -14,7 +14,7 @@ class PositionalEncoding(nn.Module):
 
     pe: torch.Tensor
 
-    def __init__(self, d_model: int = 512, max_len: int = 512, dropout: float = 0.1):
+    def __init__(self, d_model: int = 512, max_len: int = 512, dropout: float = 0.1) -> None:
         super().__init__()
         self.dropout = nn.Dropout(dropout)
 
