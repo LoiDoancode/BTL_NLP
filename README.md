@@ -1,7 +1,3 @@
-<<<<<<< Updated upstream
-# BTL_NLP
-Develop a system for extracting structured knowledge from text (Knowledge Graph Construction), which takes an English passage as input and generates entity–relation–entity/value triples (subject, predicate, object) to construct a knowledge graph.
-=======
 # End-to-End Knowledge Graph Extraction from Unstructured Text (Text-to-Triples)
 
 > **Học phần:** Xử lý Ngôn ngữ Tự nhiên (Natural Language Processing)  
@@ -105,24 +101,3 @@ Nếu mẫu có nhiều bộ ba:
 (Subject1 | Predicate1 | Object1) | (Subject2 | Predicate2 | Object2)
 ```
 Mỗi bộ ba được tách biệt bởi ` | ` hoặc dòng mới, giúp bộ đánh giá `eval/parser.py` dễ dàng phân tách và tính toán metric mà không bị sai lệch cú pháp.
-
-### 6. Chấm điểm, Error Analysis và KG Fusion
-
-Sau khi có ba file dự đoán trong `outputs/predictions/`:
-
-```bash
-python scripts/run_webnlg_analysis.py
-```
-
-Script kiểm tra cùng sample ID/reference giữa các runs, tính raw và sau Entity Filter
-Micro/Macro P/R/F1, Exact-Set Accuracy, Unparseable Rate; đồng thời phân tầng theo
-số triple tham chiếu (1, 2, >=3) và domain. Báo cáo mỗi mẫu có triple thiếu/thừa và
-triple bị filter loại sẽ được ghi tại `outputs/evaluation/error_analysis.json`.
-
-Các triple qua entity-grounding heuristic từ cả ba runs được hợp nhất, chuẩn hóa và
-khử trùng lặp thành `outputs/kg/combined.gexf` và `outputs/kg/combined.json`;
-`outputs/kg/combined.png` là hình minh họa một thành phần con của graph để dễ đọc.
-Filter chỉ kiểm tra surface form của subject/object trong câu, không xác minh quan hệ
-có được câu hỗ trợ; vì vậy nên dùng raw metrics làm kết quả chính và xem điểm sau filter
-như phân tích bổ sung.
->>>>>>> Stashed changes

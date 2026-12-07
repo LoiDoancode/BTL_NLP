@@ -1,0 +1,204 @@
+{
+  "baseline": {
+    "log_path": "outputs/checkpoints/scratch_baseline/train_log.json",
+    "run_name": "baseline",
+    "architecture": {
+      "model_desc": "Custom PyTorch Seq2SeqTransformer (Tùng & Lợi)",
+      "d_model": 512,
+      "n_heads": 8,
+      "num_encoder_layers": 6,
+      "num_decoder_layers": 6,
+      "use_pre_ln": false,
+      "weight_tying": false,
+      "curriculum": false,
+      "num_parameters": 65817881
+    },
+    "best_val_loss": 1.4652,
+    "final_train_loss": 1.3675,
+    "total_time_sec": 5997.62
+  },
+  "improved": {
+    "log_path": "outputs/checkpoints/scratch_improved/train_log.json",
+    "run_name": "improved_preln_wt_curriculum",
+    "architecture": {
+      "model_desc": "Custom PyTorch Seq2SeqTransformer (Tùng & Lợi)",
+      "d_model": 512,
+      "n_heads": 8,
+      "num_encoder_layers": 6,
+      "num_decoder_layers": 6,
+      "use_pre_ln": true,
+      "weight_tying": true,
+      "curriculum": true,
+      "num_parameters": 51362304
+    },
+    "best_val_loss": 1.3865,
+    "final_train_loss": 1.3246,
+    "total_time_sec": 3434.71
+  },
+  "delta": {
+    "best_val_loss_diff": -0.0787,
+    "best_val_loss_rel_pct": -5.37
+  },
+  "epoch_by_epoch": [
+    {
+      "epoch": 1,
+      "baseline_train_loss": 4.7085,
+      "baseline_val_loss": 2.7223,
+      "improved_train_loss": 6.359,
+      "improved_val_loss": 6.9318,
+      "improved_curriculum_stage": "stage_1_easy"
+    },
+    {
+      "epoch": 2,
+      "baseline_train_loss": 2.1208,
+      "baseline_val_loss": 1.8213,
+      "improved_train_loss": 4.4498,
+      "improved_val_loss": 7.02,
+      "improved_curriculum_stage": "stage_1_easy"
+    },
+    {
+      "epoch": 3,
+      "baseline_train_loss": 1.7149,
+      "baseline_val_loss": 1.7348,
+      "improved_train_loss": 3.3685,
+      "improved_val_loss": 6.0098,
+      "improved_curriculum_stage": "stage_1_easy"
+    },
+    {
+      "epoch": 4,
+      "baseline_train_loss": 1.6617,
+      "baseline_val_loss": 1.6658,
+      "improved_train_loss": 2.6108,
+      "improved_val_loss": 5.3789,
+      "improved_curriculum_stage": "stage_1_easy"
+    },
+    {
+      "epoch": 5,
+      "baseline_train_loss": 1.5894,
+      "baseline_val_loss": 1.6015,
+      "improved_train_loss": 2.0971,
+      "improved_val_loss": 5.2295,
+      "improved_curriculum_stage": "stage_1_easy"
+    },
+    {
+      "epoch": 6,
+      "baseline_train_loss": 1.5295,
+      "baseline_val_loss": 1.5675,
+      "improved_train_loss": 1.9484,
+      "improved_val_loss": 2.6293,
+      "improved_curriculum_stage": "stage_2_medium"
+    },
+    {
+      "epoch": 7,
+      "baseline_train_loss": 1.4956,
+      "baseline_val_loss": 1.5541,
+      "improved_train_loss": 1.6032,
+      "improved_val_loss": 2.5248,
+      "improved_curriculum_stage": "stage_2_medium"
+    },
+    {
+      "epoch": 8,
+      "baseline_train_loss": 1.4696,
+      "baseline_val_loss": 1.5221,
+      "improved_train_loss": 1.5129,
+      "improved_val_loss": 2.7025,
+      "improved_curriculum_stage": "stage_2_medium"
+    },
+    {
+      "epoch": 9,
+      "baseline_train_loss": 1.4505,
+      "baseline_val_loss": 1.5166,
+      "improved_train_loss": 1.4754,
+      "improved_val_loss": 2.7518,
+      "improved_curriculum_stage": "stage_2_medium"
+    },
+    {
+      "epoch": 10,
+      "baseline_train_loss": 1.436,
+      "baseline_val_loss": 1.5012,
+      "improved_train_loss": 1.4588,
+      "improved_val_loss": 2.8351,
+      "improved_curriculum_stage": "stage_2_medium"
+    },
+    {
+      "epoch": 11,
+      "baseline_train_loss": 1.4238,
+      "baseline_val_loss": 1.4999,
+      "improved_train_loss": 1.5541,
+      "improved_val_loss": 1.5006,
+      "improved_curriculum_stage": "stage_3_full"
+    },
+    {
+      "epoch": 12,
+      "baseline_train_loss": 1.4129,
+      "baseline_val_loss": 1.5024,
+      "improved_train_loss": 1.4401,
+      "improved_val_loss": 1.4513,
+      "improved_curriculum_stage": "stage_3_full"
+    },
+    {
+      "epoch": 13,
+      "baseline_train_loss": 1.4036,
+      "baseline_val_loss": 1.4897,
+      "improved_train_loss": 1.3999,
+      "improved_val_loss": 1.434,
+      "improved_curriculum_stage": "stage_3_full"
+    },
+    {
+      "epoch": 14,
+      "baseline_train_loss": 1.3965,
+      "baseline_val_loss": 1.4899,
+      "improved_train_loss": 1.3767,
+      "improved_val_loss": 1.4153,
+      "improved_curriculum_stage": "stage_3_full"
+    },
+    {
+      "epoch": 15,
+      "baseline_train_loss": 1.3899,
+      "baseline_val_loss": 1.4896,
+      "improved_train_loss": 1.3611,
+      "improved_val_loss": 1.4012,
+      "improved_curriculum_stage": "stage_3_full"
+    },
+    {
+      "epoch": 16,
+      "baseline_train_loss": 1.3845,
+      "baseline_val_loss": 1.4827,
+      "improved_train_loss": 1.3497,
+      "improved_val_loss": 1.3981,
+      "improved_curriculum_stage": "stage_3_full"
+    },
+    {
+      "epoch": 17,
+      "baseline_train_loss": 1.38,
+      "baseline_val_loss": 1.4816,
+      "improved_train_loss": 1.3407,
+      "improved_val_loss": 1.3955,
+      "improved_curriculum_stage": "stage_3_full"
+    },
+    {
+      "epoch": 18,
+      "baseline_train_loss": 1.3758,
+      "baseline_val_loss": 1.4731,
+      "improved_train_loss": 1.3347,
+      "improved_val_loss": 1.3915,
+      "improved_curriculum_stage": "stage_3_full"
+    },
+    {
+      "epoch": 19,
+      "baseline_train_loss": 1.3713,
+      "baseline_val_loss": 1.4652,
+      "improved_train_loss": 1.3294,
+      "improved_val_loss": 1.3904,
+      "improved_curriculum_stage": "stage_3_full"
+    },
+    {
+      "epoch": 20,
+      "baseline_train_loss": 1.3675,
+      "baseline_val_loss": 1.4764,
+      "improved_train_loss": 1.3246,
+      "improved_val_loss": 1.3865,
+      "improved_curriculum_stage": "stage_3_full"
+    }
+  ]
+}

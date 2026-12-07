@@ -3,8 +3,6 @@ Prompt templates cho Text-to-Triples & Entity-Guided CoT Prompting.
 Owner: Nguyễn Chí Phong (24020268)
 """
 
-<<<<<<< Updated upstream
-=======
 import json
 import re
 from pathlib import Path
@@ -128,7 +126,171 @@ DEFAULT_FEW_SHOT_EXAMPLES: list[dict] = [
     },
 ]
 
->>>>>>> Stashed changes
 
 def format_prompt(text: str, use_cot: bool = False) -> str:
-    raise NotImplementedError
+    cleaned = text.strip()
+    if use_cot:
+        return (
+            f'Text: "{cleaned}"\nIdentify the entities first, then output all relational triples.'
+        )
+    return f'Text: "{cleaned}"'
+
+
+def format_target(
+    triples: list[tuple[str, str, str]],
+    entities: list[str] | None = None,
+    use_cot: bool = False,
+) -> str:
+    triple_lines = "\n".join(f"({s} | {p} | {o})" for s, p, o in triples)
+    if not use_cot:
+        return triple_lines
+
+    if entities is None:
+        seen: set[str] = set()
+        entities = []
+        for s, _, o in triples:
+            for ent in (s, o):
+                if ent.lower() not in seen:
+                    seen.add(ent.lower())
+                    entities.append(ent)
+
+    entity_str = "; ".join(entities)
+    return f"Entities: {entity_str}\nTriples:\n{triple_lines}"
+
+
+def build_messages(
+    text: str,
+    triples: list[tuple[str, str, str]] | None = None,
+    entities: list[str] | None = None,
+    use_cot: bool = False,
+    few_shot_examples: list[dict] | None = None,
+) -> list[dict[str, str]]:
+    system_prompt = SYSTEM_PROMPT_COT if use_cot else SYSTEM_PROMPT_STANDARD
+    messages: list[dict[str, str]] = [{"role": "system", "content": system_prompt}]
+
+    if few_shot_examples:
+        for ex in few_shot_examples:
+            ex_triples = [tuple(t) for t in ex["triples"]]
+            messages.append({"role": "user", "content": format_prompt(ex["text"], use_cot=use_cot)})
+            messages.append(
+                {
+                    "role": "assistant",
+                    "content": format_target(
+                        ex_triples,
+                        entities=ex.get("entities"),
+                        use_cot=use_cot,
+                    ),
+                }
+            )
+
+    messages.append({"role": "user", "content": format_prompt(text, use_cot=use_cot)})
+    if triples is not None:
+        messages.append(
+            {
+                "role": "assistant",
+                "content": format_target(triples, entities=entities, use_cot=use_cot),
+            }
+        )
+    return messages
+
+
+def render_chat_prompt(
+    tokenizer,
+    messages: list[dict[str, str]],
+    add_generation_prompt: bool = True,
+) -> str:
+    msgs = [dict(m) for m in messages]
+    template_str = str(getattr(tokenizer, "chat_template", "") or "")
+    if (
+        "detailed thinking off" in template_str
+        and msgs
+        and msgs[0].get("role") == "system"
+        and "detailed thinking" not in msgs[0].get("content", "")
+    ):
+        msgs[0]["content"] = "detailed thinking off\n\n" + msgs[0]["content"]
+
+    try:
+        return tokenizer.apply_chat_template(
+            msgs,
+            tokenize=False,
+            add_generation_prompt=add_generation_prompt,
+            enable_thinking=False,
+        )
+    except TypeError:
+        return tokenizer.apply_chat_template(
+            msgs,
+            tokenize=False,
+            add_generation_prompt=add_generation_prompt,
+        )
+
+
+def resolve_split_path(processed_dir: str | Path, split: str) -> Path:
+    base = Path(processed_dir)
+    candidates_map = {
+        "train": ["train.json", "train.jsonl"],
+        "val": ["val.json", "validation.json", "validation.jsonl", "val.jsonl"],
+        "validation": ["val.json", "validation.json", "validation.jsonl", "val.jsonl"],
+        "test": ["test.json", "test.jsonl"],
+    }
+    candidates = candidates_map.get(split, [f"{split}.json", f"{split}.jsonl"])
+    for name in candidates:
+        path = base / name
+        if path.exists():
+            return path
+    raise FileNotFoundError(
+        f"Không tìm thấy file dữ liệu cho split '{split}' trong {base} (đã thử: {candidates})"
+    )
+
+
+def load_webnlg_records(data_path: str | Path, max_samples: int | None = None) -> list[dict]:
+    path = Path(data_path)
+    if not path.exists():
+        raise FileNotFoundError(f"Không tìm thấy file dữ liệu: {path}")
+
+    if path.suffix.lower() == ".jsonl":
+        records: list[dict] = []
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if line:
+                    records.append(json.loads(line))
+                    if max_samples is not None and len(records) >= max_samples:
+                        break
+        return records
+
+    with open(path, encoding="utf-8") as f:
+        records = json.load(f)
+    return records[:max_samples] if max_samples is not None else records
+
+
+def normalize_and_sort_triples(
+    text: str,
+    raw_triples: list,
+    sort_by_subject: bool = True,
+) -> list[tuple[str, str, str]]:
+    seen: set[tuple[str, str, str]] = set()
+    cleaned: list[tuple[str, str, str]] = []
+    for triple in raw_triples:
+        if len(triple) != 3:
+            continue
+        s, p, o = clean_triple(str(triple[0]), str(triple[1]), str(triple[2]))
+        if not s or not p or not o:
+            continue
+        key = (s.lower(), p.lower(), o.lower())
+        if key not in seen:
+            seen.add(key)
+            cleaned.append((s, p, o))
+
+    if not sort_by_subject:
+        return cleaned
+
+    text_lower = text.lower()
+
+    def _sort_key(item: tuple[str, str, str]) -> tuple[int, str, str, str]:
+        subj, pred, obj = item
+        pos = text_lower.find(subj.lower())
+        if pos < 0:
+            pos = len(text_lower) + 1
+        return (pos, subj.lower(), pred.lower(), obj.lower())
+
+    return sorted(cleaned, key=_sort_key)

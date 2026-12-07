@@ -3,8 +3,6 @@ Sinh dự đoán trên tập test cho 02 LLMs (< 6B), đo inference latency & xu
 Owner: Nguyễn Chí Phong (24020268)
 """
 
-<<<<<<< Updated upstream
-=======
 import argparse
 import json
 import time
@@ -334,10 +332,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--max_samples", type=int, default=None, help="Limit number of test rows")
     return parser.parse_args()
 
->>>>>>> Stashed changes
+
 
 def main() -> None:
-    raise NotImplementedError("Implement LLM inference & latency measurement.")
+    args = parse_args()
+    run_inference(args)
 
 
 if __name__ == "__main__":
