@@ -3,8 +3,6 @@ Unit tests cho bộ tính toán Metric đánh giá Text-to-Triples.
 Owner: Bùi Thị Bích Phượng (24021601)
 """
 
-import pytest
-
 from eval.metrics import calculate_counts, calculate_prf, evaluate_dataset
 
 
@@ -33,21 +31,9 @@ def test_empty_prediction() -> None:
     assert calculate_counts([], [("A", "r", "B")]) == {"tp": 0, "fp": 0, "fn": 1}
 
 
-def test_empty_prediction():
-    result = calculate_counts(
-        [],
-        [("A", "r", "B")]
-    )
-    assert result["tp"] == 0
-    assert result["fp"] == 0
-    assert result["fn"] == 1
-
-def test_mismatched_dataset_size():
+def test_mismatched_dataset_size() -> None:
     try:
-        evaluate_dataset(
-            [[("A", "r", "B")]],
-            []
-        )
+        evaluate_dataset([[("A", "r", "B")]], [])
     except ValueError:
         return
-    assert False, "Expected ValueError"
+    raise AssertionError("Expected ValueError")

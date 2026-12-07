@@ -14,6 +14,7 @@ import yaml
 from peft import PeftModel
 from tqdm import tqdm
 
+from eval.prediction_io import build_prediction_record, write_prediction_outputs
 from models.llm_under6b.model_survey import load_base_model, load_tokenizer
 from models.llm_under6b.prompts import (
     DEFAULT_FEW_SHOT_EXAMPLES,
@@ -24,7 +25,6 @@ from models.llm_under6b.prompts import (
     render_chat_prompt,
     resolve_split_path,
 )
-from eval.prediction_io import build_prediction_record, write_prediction_outputs
 from scripts.sft_qlora import slugify_model_id
 
 
@@ -331,7 +331,6 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--max_new_tokens", type=int, default=160, help="Max generated tokens")
     parser.add_argument("--max_samples", type=int, default=None, help="Limit number of test rows")
     return parser.parse_args()
-
 
 
 def main() -> None:

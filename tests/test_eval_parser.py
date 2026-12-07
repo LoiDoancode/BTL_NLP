@@ -3,12 +3,7 @@ Unit tests cho Triplet Parser (bao gồm ngoặc lồng nhau, special tokens LLM
 Owner: Bùi Thị Bích Phượng (24021601)
 """
 
-import sys
-from pathlib import Path
-
-
-from eval.parser import parse_triplet, deduplicate_triples, normalize_triple
-
+from eval.parser import deduplicate_triples, normalize_triple, parse_triplet
 
 
 def test_parse_valid_triplet() -> None:
@@ -70,4 +65,3 @@ if __name__ == "__main__":
     import pytest
 
     raise SystemExit(pytest.main([__file__]))
-    assert len(deduplicate_triples(triples)) == 2

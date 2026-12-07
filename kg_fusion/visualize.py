@@ -109,10 +109,7 @@ def visualize_kg(
         connectionstyle="arc3,rad=0.06",
         ax=axis,
     )
-    node_labels = {
-        node: str(data.get("label", node))
-        for node, data in projected.nodes(data=True)
-    }
+    node_labels = {node: str(data.get("label", node)) for node, data in projected.nodes(data=True)}
     nx.draw_networkx_labels(
         projected,
         positions,

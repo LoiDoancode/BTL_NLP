@@ -3,10 +3,12 @@ Entity Hallucination Filter: lọc bỏ các bộ ba bịa đặt thực thể k
 Owner: Bùi Thị Bích Phượng (24021601)
 """
 
-
+import calendar
 import re
-import re
-from typing import Any
+import unicodedata
+from datetime import date
+from decimal import Decimal, InvalidOperation
+from typing import TypedDict
 
 from .parser import Triple
 
@@ -22,17 +24,13 @@ class HallucinationFilterResult(TypedDict):
     rejected: list[RejectedTriple]
 
 
-_ISO_DATE_RE = re.compile(
-    r"\b(?P<year>\d{4})[-/](?P<month>\d{1,2})[-/](?P<day>\d{1,2})\b"
-)
+_ISO_DATE_RE = re.compile(r"\b(?P<year>\d{4})[-/](?P<month>\d{1,2})[-/](?P<day>\d{1,2})\b")
 _MONTH_DAY_YEAR_RE = re.compile(
-    r"\b(?P<month>[A-Za-z]+)\s+(?P<day>\d{1,2})(?:st|nd|rd|th)?[,]?\s+"
-    r"(?P<year>\d{4})\b",
+    r"\b(?P<month>[A-Za-z]+)\s+(?P<day>\d{1,2})(?:st|nd|rd|th)?[,]?\s+(?P<year>\d{4})\b",
     flags=re.IGNORECASE,
 )
 _DAY_MONTH_YEAR_RE = re.compile(
-    r"\b(?P<day>\d{1,2})(?:st|nd|rd|th)?\s+(?P<month>[A-Za-z]+)[,]?\s+"
-    r"(?P<year>\d{4})\b",
+    r"\b(?P<day>\d{1,2})(?:st|nd|rd|th)?\s+(?P<month>[A-Za-z]+)[,]?\s+(?P<year>\d{4})\b",
     flags=re.IGNORECASE,
 )
 _MONTH_NUMBERS = {
@@ -93,56 +91,106 @@ _UNIT_ALIASES = {
 
 
 def normalize_entity(text: str) -> str:
-    """
-    Normalize an entity for matching
-    """
-    return re.sub(
-        r"\s+",
-        " ",
-        text.casefold()
-    ).strip()
+    """Normalize case, underscores, and punctuation for surface-form matching."""
+    normalized = unicodedata.normalize("NFKC", text).casefold().replace("_", " ")
+    normalized = re.sub(r"[^\w]+", " ", normalized)
+    return re.sub(r"\s+", " ", normalized).strip()
+
+
+def _date_values(text: str) -> set[date]:
+    values: set[date] = set()
+    for match in _ISO_DATE_RE.finditer(text):
+        try:
+            values.add(
+                date(
+                    int(match.group("year")),
+                    int(match.group("month")),
+                    int(match.group("day")),
+                )
+            )
+        except ValueError:
+            continue
+
+    for pattern in (_MONTH_DAY_YEAR_RE, _DAY_MONTH_YEAR_RE):
+        for match in pattern.finditer(text):
+            month = _MONTH_NUMBERS.get(match.group("month").casefold())
+            if month is None:
+                continue
+            try:
+                values.add(
+                    date(
+                        int(match.group("year")),
+                        month,
+                        int(match.group("day")),
+                    )
+                )
+            except ValueError:
+                continue
+    return values
+
+
+def _decimal_value(value: str) -> Decimal | None:
+    try:
+        return Decimal(value.replace(",", "")).normalize()
+    except InvalidOperation:
+        return None
+
+
+def _canonical_unit(unit: str | None) -> str | None:
+    if unit is None:
+        return None
+    normalized = unit.casefold()
+    return _UNIT_ALIASES.get(normalized, normalized)
+
+
+def _quantity_values(text: str) -> set[tuple[Decimal, str | None]]:
+    quantities: set[tuple[Decimal, str | None]] = set()
+    for match in _NUMBER_UNIT_RE.finditer(text):
+        number = _decimal_value(match.group("number"))
+        if number is None:
+            continue
+        unit = match.group("unit_in_parens") or match.group("unit")
+        quantities.add((number, _canonical_unit(unit)))
+    return quantities
+
 
 def entity_exists(entity: str, source_text: str) -> bool:
-    """
-    Check whether an entity occurs in source text.
-    Use word boundaries to avoid partial-word matches.
-    """Chuẩn hóa thực thể (đổi '_' thành khoảng trắng, gộp khoảng trắng, casefold)."""
-    return re.sub(r"\s+", " ", text.replace("_", " ").casefold()).strip()
-
-
-def entity_exists(entity: str, source_text: str) -> bool:
-    """
-    Kiểm tra thực thể có xuất hiện trong văn bản nguồn không (dùng word boundary).
-    """
+    """Check a normalized surface form, common date representation, or numeric unit."""
     norm_entity = normalize_entity(entity)
     norm_source = normalize_entity(source_text)
     if not norm_entity:
         return False
-    pattern = (
-        r"(?<!\w)"
-        + re.escape(entity)
-        + r"(?!\w)"
+    if f" {norm_entity} " in f" {norm_source} ":
+        return True
+
+    entity_dates = _date_values(entity)
+    if entity_dates and entity_dates.intersection(_date_values(source_text)):
+        return True
+
+    numeric_match = _NUMERIC_ENTITY_RE.fullmatch(entity)
+    if numeric_match is None:
+        return False
+    entity_number = _decimal_value(numeric_match.group("number"))
+    if entity_number is None:
+        return False
+    entity_unit = _canonical_unit(
+        numeric_match.group("unit_in_parens") or numeric_match.group("unit")
     )
-    return re.search(pattern, source) is not None
+    source_quantities = _quantity_values(source_text)
+    if entity_unit is None:
+        return any(number == entity_number for number, _ in source_quantities)
+    return (entity_number, entity_unit) in source_quantities
+
 
 def filter_hallucinated_triples(
     triples: list[Triple],
     source_text: str,
-) -> dict[str, list[Any]]:
-    """
-    Loại bỏ các bộ ba có subject hoặc object không thể đối chiếu trong văn bản đầu vào.
-    """
+) -> HallucinationFilterResult:
+    """Keep triples whose subject and object surface forms occur in the source text."""
     valid: list[Triple] = []
-    rejected: list[dict[str, Any]] = []
+    rejected: list[RejectedTriple] = []
     for triple in triples:
-        subject, predicate, obj = triple
-        subject_found = entity_exists(
-            subject, source_text
-        )
-        object_found = entity_exists(
-            obj, source_text
-        )
-        subject, _predicate, obj = triple
+        subject, _, obj = triple
         subject_found = entity_exists(subject, source_text)
         object_found = entity_exists(obj, source_text)
         if subject_found and object_found:
@@ -155,7 +203,4 @@ def filter_hallucinated_triples(
                     "object_found": object_found,
                 }
             )
-    return {
-        "valid": valid,
-        "rejected": rejected,
-    }
+    return {"valid": valid, "rejected": rejected}

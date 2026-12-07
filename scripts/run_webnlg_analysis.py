@@ -26,7 +26,9 @@ def _read_predictions(path: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]
     return payload, rows
 
 
-def _reference_signatures(rows: list[dict[str, Any]]) -> dict[str, tuple[tuple[str, str, str], ...]]:
+def _reference_signatures(
+    rows: list[dict[str, Any]],
+) -> dict[str, tuple[tuple[str, str, str], ...]]:
     signatures: dict[str, tuple[tuple[str, str, str], ...]] = {}
     for row in rows:
         sample_id = str(row.get("id"))
@@ -73,7 +75,9 @@ def run_webnlg_analysis(
         elif id_set != expected_ids:
             raise ValueError(f"Sample IDs in {filename} do not match the other model outputs.")
         elif references != expected_references:
-            raise ValueError(f"Reference triples in {filename} do not match the other model outputs.")
+            raise ValueError(
+                f"Reference triples in {filename} do not match the other model outputs."
+            )
 
         report, filtered_triples = analyze_predictions(
             rows,
@@ -108,7 +112,9 @@ def main() -> None:
         description="Evaluate three WebNLG+ runs, analyze errors, and fuse their filtered triples."
     )
     parser.add_argument("--predictions", type=Path, default=Path("outputs/predictions"))
-    parser.add_argument("--output", type=Path, default=Path("outputs/evaluation/error_analysis.json"))
+    parser.add_argument(
+        "--output", type=Path, default=Path("outputs/evaluation/error_analysis.json")
+    )
     parser.add_argument("--kg-prefix", type=Path, default=Path("outputs/kg/combined"))
     parser.add_argument("--image", type=Path, default=Path("outputs/kg/combined.png"))
     args = parser.parse_args()

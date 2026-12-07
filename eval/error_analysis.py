@@ -176,12 +176,8 @@ def analyze_predictions(
         by_triple_count.setdefault(count_key, []).append(index)
         by_domain.setdefault(row["category"], []).append(index)
 
-        reference_by_key = {
-            normalize_triple(triple): triple for triple in row["reference"]
-        }
-        prediction_by_key = {
-            normalize_triple(triple): triple for triple in row["prediction"]
-        }
+        reference_by_key = {normalize_triple(triple): triple for triple in row["reference"]}
+        prediction_by_key = {normalize_triple(triple): triple for triple in row["prediction"]}
         missing_keys = sorted(reference_by_key.keys() - prediction_by_key.keys())
         extra_keys = sorted(prediction_by_key.keys() - reference_by_key.keys())
         error_type_counts["samples_with_missing_triples"] += bool(missing_keys)
@@ -212,14 +208,9 @@ def analyze_predictions(
         "num_samples": len(rows),
         "overall": summarize(all_indices),
         "by_reference_triple_count": {
-            key: summarize(indices)
-            for key, indices in by_triple_count.items()
-            if indices
+            key: summarize(indices) for key, indices in by_triple_count.items() if indices
         },
-        "by_domain": {
-            key: summarize(indices)
-            for key, indices in sorted(by_domain.items())
-        },
+        "by_domain": {key: summarize(indices) for key, indices in sorted(by_domain.items())},
         "error_cases": error_cases,
         "error_case_count": len(error_cases),
         "error_type_counts": error_type_counts,

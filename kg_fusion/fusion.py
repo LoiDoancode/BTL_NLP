@@ -37,7 +37,9 @@ def build_and_export_kg(
     for source, source_triples in _source_groups(triples):
         for triple in source_triples:
             if len(triple) != 3 or any(not part.strip() for part in triple):
-                raise ValueError(f"Every KG triple must contain non-empty subject, predicate, object: {triple!r}")
+                raise ValueError(
+                    f"Every KG triple must contain non-empty subject, predicate, object: {triple!r}"
+                )
 
             subject, predicate, obj = triple
             normalized = normalize_triple(triple)
