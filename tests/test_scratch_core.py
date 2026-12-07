@@ -392,3 +392,25 @@ def test_pre_ln_weight_tying_convergence_with_label_smoothing() -> None:
 
     assert all(torch.isfinite(torch.tensor(losses)))
     assert losses[-1] < losses[0] * 0.6
+
+
+def test_ablation_study_4_variants(tmp_path) -> None:
+    """Kiểm tra script ablation 4 biến thể (Pre-LN x Weight Tying) chạy thông và giảm tham số đúng."""
+    from scripts.ablation_scratch import measure_production_params, run_ablation
+
+    param_rows = measure_production_params(
+        vocab_size=200, d_model=32, n_heads=4, num_layers=2, d_ff=64
+    )
+    assert len(param_rows) == 4
+    assert param_rows[0]["param_reduction_pct"] == 0.0
+    assert param_rows[-1]["total_params"] < param_rows[0]["total_params"]
+
+    out_file = tmp_path / "scratch_ablation.json"
+    report = run_ablation(
+        comparison_path=tmp_path / "missing.json",
+        output_path=out_file,
+        vocab_size=200,
+        probe_steps=5,
+    )
+    assert out_file.exists()
+    assert len(report["variants"]) == 4

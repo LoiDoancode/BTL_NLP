@@ -25,7 +25,7 @@ class TransformerEncoder(nn.Module):
         d_ff: int = 2048,
         dropout: float = 0.1,
         pre_ln: bool = True,
-    ):
+    ) -> None:
         super().__init__()
         self.layers = nn.ModuleList(
             [
@@ -42,6 +42,7 @@ class TransformerEncoder(nn.Module):
         self.norm = nn.LayerNorm(d_model) if pre_ln else None
 
     def forward(self, x: torch.Tensor, src_mask: torch.Tensor | None = None) -> torch.Tensor:
+        """Truyền chuỗi embedding nguồn qua N khối EncoderLayer."""
         for layer in self.layers:
             x = layer(x, src_mask=src_mask)
         if self.norm is not None:
@@ -60,7 +61,7 @@ class TransformerDecoder(nn.Module):
         d_ff: int = 2048,
         dropout: float = 0.1,
         pre_ln: bool = True,
-    ):
+    ) -> None:
         super().__init__()
         self.layers = nn.ModuleList(
             [
@@ -83,6 +84,7 @@ class TransformerDecoder(nn.Module):
         src_mask: torch.Tensor | None = None,
         tgt_mask: torch.Tensor | None = None,
     ) -> torch.Tensor:
+        """Truyền chuỗi embedding đích qua N khối DecoderLayer kèm cross-attention."""
         for layer in self.layers:
             x = layer(x, enc_out, src_mask=src_mask, tgt_mask=tgt_mask)
         if self.norm is not None:
@@ -106,7 +108,7 @@ class Seq2SeqTransformer(nn.Module):
         weight_tying: bool = True,
         max_len: int = 512,
         pad_idx: int = 0,
-    ):
+    ) -> None:
         super().__init__()
         self.vocab_size = vocab_size
         self.d_model = d_model
@@ -155,6 +157,7 @@ class Seq2SeqTransformer(nn.Module):
                         module.weight[module.padding_idx].zero_()
 
     def encode(self, src: torch.Tensor, src_mask: torch.Tensor | None = None) -> torch.Tensor:
+        """Mã hóa chuỗi token IDs nguồn (B, src_len) thành biểu diễn ẩn (B, src_len, d_model)."""
         if src_mask is None:
             src_mask = create_padding_mask(src, pad_idx=self.pad_idx)
         src_emb = self.pos_encoding(self.src_embedding(src) * self.embed_scale)
@@ -167,6 +170,7 @@ class Seq2SeqTransformer(nn.Module):
         src_mask: torch.Tensor | None = None,
         tgt_mask: torch.Tensor | None = None,
     ) -> torch.Tensor:
+        """Giải mã chuỗi đích (B, tgt_len) dựa trên ngữ cảnh Encoder (B, src_len, d_model)."""
         tgt_len = tgt.size(1)
         if tgt_mask is None:
             tgt_mask = create_target_mask(tgt, pad_idx=self.pad_idx)
@@ -183,6 +187,7 @@ class Seq2SeqTransformer(nn.Module):
         src_mask: torch.Tensor | None = None,
         tgt_mask: torch.Tensor | None = None,
     ) -> torch.Tensor:
+        """Chạy full Encoder-Decoder forward và trả về logits shape (B, tgt_len, vocab_size)."""
         if src_mask is None:
             src_mask = create_padding_mask(src, pad_idx=self.pad_idx)
         if tgt_mask is None:
@@ -193,4 +198,5 @@ class Seq2SeqTransformer(nn.Module):
         return self.output_proj(dec_out)
 
     def count_parameters(self) -> int:
+        """Đếm tổng số tham số khả huấn luyện (tự loại trùng khi bật Weight Tying)."""
         return sum(p.numel() for p in self.parameters() if p.requires_grad)

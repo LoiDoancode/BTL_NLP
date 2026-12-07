@@ -8,7 +8,9 @@ import torch.nn as nn
 
 
 class FeedForwardNetwork(nn.Module):
-    def __init__(self, d_model: int = 512, d_ff: int = 2048, dropout: float = 0.1):
+    """Mạng Feed-Forward hai tầng áp dụng độc lập lên từng vị trí token."""
+
+    def __init__(self, d_model: int = 512, d_ff: int = 2048, dropout: float = 0.1) -> None:
         super().__init__()
         self.net = nn.Sequential(
             nn.Linear(d_model, d_ff),
@@ -18,4 +20,11 @@ class FeedForwardNetwork(nn.Module):
         )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
+        """
+        Args:
+            x: Tensor đầu vào shape (batch_size, seq_len, d_model).
+
+        Returns:
+            Tensor đầu ra cùng shape (batch_size, seq_len, d_model).
+        """
         return self.net(x)

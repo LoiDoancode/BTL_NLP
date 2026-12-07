@@ -20,7 +20,7 @@ class EncoderLayer(nn.Module):
         d_ff: int = 2048,
         dropout: float = 0.1,
         pre_ln: bool = True,
-    ):
+    ) -> None:
         super().__init__()
         self.pre_ln = pre_ln
         self.self_attn = MultiHeadAttention(d_model=d_model, n_heads=n_heads, dropout=dropout)
@@ -31,6 +31,14 @@ class EncoderLayer(nn.Module):
         self.dropout2 = nn.Dropout(dropout)
 
     def forward(self, x: torch.Tensor, src_mask: torch.Tensor | None = None) -> torch.Tensor:
+        """
+        Args:
+            x: Tensor đầu vào Encoder shape (batch_size, src_len, d_model).
+            src_mask: Padding mask shape broadcastable tới (batch_size, n_heads, src_len, src_len).
+
+        Returns:
+            Tensor đầu ra cùng shape (batch_size, src_len, d_model).
+        """
         if self.pre_ln:
             attn_in = self.norm1(x)
             x = x + self.dropout1(self.self_attn(attn_in, attn_in, attn_in, mask=src_mask))
@@ -51,7 +59,7 @@ class DecoderLayer(nn.Module):
         d_ff: int = 2048,
         dropout: float = 0.1,
         pre_ln: bool = True,
-    ):
+    ) -> None:
         super().__init__()
         self.pre_ln = pre_ln
         self.self_attn = MultiHeadAttention(d_model=d_model, n_heads=n_heads, dropout=dropout)
@@ -71,6 +79,16 @@ class DecoderLayer(nn.Module):
         src_mask: torch.Tensor | None = None,
         tgt_mask: torch.Tensor | None = None,
     ) -> torch.Tensor:
+        """
+        Args:
+            x: Tensor đầu vào Decoder shape (batch_size, tgt_len, d_model).
+            enc_out: Đầu ra từ Encoder shape (batch_size, src_len, d_model).
+            src_mask: Padding mask của nguồn cho Cross-Attention.
+            tgt_mask: Causal + Padding mask của đích cho Masked Self-Attention.
+
+        Returns:
+            Tensor đầu ra shape (batch_size, tgt_len, d_model).
+        """
         if self.pre_ln:
             self_in = self.norm1(x)
             x = x + self.dropout1(self.self_attn(self_in, self_in, self_in, mask=tgt_mask))
