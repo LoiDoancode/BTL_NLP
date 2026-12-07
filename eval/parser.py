@@ -9,15 +9,13 @@ from typing import TypeAlias
 
 Triple: TypeAlias = tuple[str, str, str]
 
-_THINK_BLOCK_RE = re.compile(r"<think>.*?</think>", flags=re.DOTALL | re.IGNORECASE)
-_SPECIAL_TOKEN_RE = re.compile(
-    r"<\|im_end\|>|<\|im_start\|>(?:system|user|assistant)?|<\|endoftext\|>"
-    r"|<\|eot_id\|>|<\|begin_of_text\|>"
-    r"|<\|start_header_id\|>(?:system|user|assistant)?<\|end_header_id\|>"
-    r"|<\|end\|>|<\|assistant\|>|<\|user\|>|<\|system\|>"
-    r"|\[BOS\]|\[EOS\]|\[PAD\]|<bos>|<eos>|<pad>|<s>|</s>",
-    flags=re.IGNORECASE,
-)
+def clean_text(text: str) -> str:
+    """Xóa các ký tự đặc biệt, khoảng trắng thừa, và chuẩn hóa văn bản."""
+    special_tokens = [
+        "[BOS]", "[EOS]",  "[PAD]",
+        "<bos>", "<eos>", "<pad>",
+        "<|im_start|>", "<|im_end|>"
+    ]
 
 
 def clean_text(text: str) -> str:

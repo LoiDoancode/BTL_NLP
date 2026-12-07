@@ -31,10 +31,13 @@ BTL_NLP/
 ├── eval/
 │   ├── parser.py                 # Triplet Parser & Chuẩn hóa định dạng (s | p | o)
 │   ├── metrics.py                # Micro/Macro F1, Exact Match, Unparseable Rate
-│   └── hallucination_filter.py   # Lọc thực thể ảo giác
+│   ├── hallucination_filter.py   # Heuristic grounding thực thể
+│   └── error_analysis.py         # Chấm điểm và phân tích lỗi theo nhóm
 ├── kg_fusion/
 │   ├── fusion.py                 # Hợp nhất đồ thị tri thức
 │   └── visualize.py              # Trực quan hóa Knowledge Graph (.gexf / .json)
+├── scripts/
+│   └── run_webnlg_analysis.py    # Chấm 3 model runs, Error Analysis, KG Fusion
 ├── train_scratch.py              # Vòng lặp huấn luyện Transformer Scratch (Teacher Forcing, AdamW)
 ├── decode.py                     # Thuật toán Greedy Search & Beam Search
 ├── docs/

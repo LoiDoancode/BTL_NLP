@@ -33,6 +33,21 @@ def test_empty_prediction() -> None:
     assert calculate_counts([], [("A", "r", "B")]) == {"tp": 0, "fp": 0, "fn": 1}
 
 
-def test_mismatched_dataset_size() -> None:
-    with pytest.raises(ValueError):
-        evaluate_dataset([[("A", "r", "B")]], [])
+def test_empty_prediction():
+    result = calculate_counts(
+        [],
+        [("A", "r", "B")]
+    )
+    assert result["tp"] == 0
+    assert result["fp"] == 0
+    assert result["fn"] == 1
+
+def test_mismatched_dataset_size():
+    try:
+        evaluate_dataset(
+            [[("A", "r", "B")]],
+            []
+        )
+    except ValueError:
+        return
+    assert False, "Expected ValueError"

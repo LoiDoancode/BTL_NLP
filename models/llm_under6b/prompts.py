@@ -7,14 +7,8 @@ import json
 import re
 from pathlib import Path
 
-_THINK_BLOCK_RE = re.compile(r"<think>.*?</think>", flags=re.DOTALL | re.IGNORECASE)
-_SPECIAL_TOKEN_RE = re.compile(
-    r"<\|im_end\|>|<\|im_start\|>(?:system|user|assistant)?|<\|endoftext\|>"
-    r"|<\|eot_id\|>|<\|begin_of_text\|>|<\|start_header_id\|>(?:system|user|assistant)?<\|end_header_id\|>"
-    r"|<\|end\|>|<\|assistant\|>|<\|user\|>|<\|system\|>|\[BOS\]|\[EOS\]|<s>|</s>",
-    flags=re.IGNORECASE,
-)
-_PAREN_TRIPLE_RE = re.compile(r"\(([^()]+?\|[^()]+?\|[^()]+?)\)")
+from eval.parser import Triple, deduplicate_triples, parse_triplet, strip_special_tokens
+
 _BULLET_PREFIX_RE = re.compile(r"^\s*(?:[-*]|\d+[.)])\s+")
 
 
@@ -46,7 +40,7 @@ def clean_predicate(value: str) -> str:
     return " ".join(text.split())
 
 
-def clean_triple(subject: str, predicate: str, obj: str) -> tuple[str, str, str]:
+def clean_triple(subject: str, predicate: str, obj: str) -> Triple:
     """Chuẩn hóa một bộ ba (Subject, Predicate, Object)."""
     return (clean_entity(subject), clean_predicate(predicate), clean_entity(obj))
 
@@ -56,9 +50,7 @@ def parse_llm_triples(raw_output: str) -> tuple[list[tuple[str, str, str]], bool
     if not raw_output or not raw_output.strip():
         return [], True
 
-    text = _THINK_BLOCK_RE.sub("", raw_output)
-    text = _SPECIAL_TOKEN_RE.sub("", text)
-    text = text.replace("<sep>", "\n")
+    text = strip_special_tokens(raw_output).replace("<sep>", "\n")
 
     parsed: list[tuple[str, str, str]] = []
     for raw_line in text.splitlines():
@@ -69,28 +61,18 @@ def parse_llm_triples(raw_output: str) -> tuple[list[tuple[str, str, str]], bool
             continue
         line = _BULLET_PREFIX_RE.sub("", line).strip()
 
-        paren_matches = _PAREN_TRIPLE_RE.findall(line)
-        if paren_matches:
-            for match in paren_matches:
-                parts = [part.strip() for part in match.split("|")]
-                if len(parts) == 3:
-                    parsed.append(clean_triple(parts[0], parts[1], parts[2]))
+        parenthesized = parse_triplet(line)
+        if parenthesized:
+            parsed.extend(clean_triple(*triple) for triple in parenthesized)
             continue
 
-        stripped = line[1:-1].strip() if line.startswith("(") and line.endswith(")") else line
-        parts = [part.strip() for part in stripped.split("|")]
+        parts = [part.strip() for part in line.split("|")]
         if len(parts) == 3:
             parsed.append(clean_triple(parts[0], parts[1], parts[2]))
 
-    seen: set[tuple[str, str, str]] = set()
-    unique: list[tuple[str, str, str]] = []
-    for s, p, o in parsed:
-        if not s or not p or not o:
-            continue
-        key = (s.lower(), p.lower(), o.lower())
-        if key not in seen:
-            seen.add(key)
-            unique.append((s, p, o))
+    unique = deduplicate_triples(
+        [triple for triple in parsed if all(part.strip() for part in triple)]
+    )
     return unique, len(unique) == 0
 
 

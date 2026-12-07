@@ -17,7 +17,7 @@ Dữ liệu được trích xuất trực tiếp từ các file JSON nguồn ch�
 | **Validation** | 1,667 | **1,667** | **1,667** (Khớp 100%) | 403 | 313 | 951 |
 | **Test** | 1,779 | **1,779** | **1,779** (Khớp 100%) | 369 | 349 | 1,061 |
 
-- **Số lượng Category (Chủ đề DBpedia):** 16 danh mục (bao gồm: Airport, Artist, Astronaut, Athlete, Building, CelestialBody, City, ComicsCharacter...)
+- **Số lượng Category (Chủ đề DBpedia):** 19 danh mục quan sát trong test predictions hiện có; error analysis lấy domain trực tiếp từ từng record thay vì hard-code số lượng.
 
 ---
 
@@ -82,6 +82,28 @@ df = pd.read_csv("data/processed/test.csv")
 print(f"Tổng số mẫu test: {len(df)}")
 print(df.head())
 ```
+
+## 4. Định dạng đầu ra đánh giá (Scratch và LLM)
+
+Hai nhánh xuất cùng một record cho mỗi mẫu:
+
+```json
+{
+  "id": "test_0",
+  "category": "Airport",
+  "text": "Aarhus Airport serves the city of Aarhus.",
+  "raw_output": "(Aarhus_Airport | cityServed | Aarhus)",
+  "reference_triples": [["Aarhus Airport", "cityServed", "Aarhus"]],
+  "predicted_triples": [["Aarhus_Airport", "cityServed", "Aarhus"]],
+  "is_unparseable": false
+}
+```
+
+JSON có metadata cấp run (`branch`, `split`, thông tin model/decoding), `schema_version`,
+`task`, `num_samples` và danh sách `predictions`. CSV có một dòng mỗi mẫu; hai cột
+`reference_triples` và `predicted_triples` chứa JSON array đã serialize để không làm mất
+cấu trúc bộ ba. Dự đoán được deduplicate theo bộ ba đã chuẩn hóa trước khi ghi; mẫu không
+có bộ ba parse được được đánh dấu `is_unparseable=true`.
 
 ---
 *Tài liệu tự động sinh bởi `data/prepare_webnlg.py` — Hoàn thành đúng hạn mốc 19/11.*

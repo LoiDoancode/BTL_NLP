@@ -7,6 +7,7 @@ import argparse
 import json
 import time
 from pathlib import Path
+from typing import Any
 
 import torch
 import yaml
@@ -23,6 +24,7 @@ from models.llm_under6b.prompts import (
     render_chat_prompt,
     resolve_split_path,
 )
+from eval.prediction_io import build_prediction_record, write_prediction_outputs
 from scripts.sft_qlora import slugify_model_id
 
 
@@ -222,6 +224,7 @@ def run_inference(args: argparse.Namespace) -> dict:
     references: list[list[tuple[str, str, str]]] = []
     categories: list[str] = []
     unparseable_flags: list[bool] = []
+    prediction_records: list[dict[str, Any]] = []
 
     run_name = args.run_name or (
         f"{slugify_model_id(args.model_id)}_{args.mode}{'_cot' if args.use_cot else ''}"
@@ -242,15 +245,17 @@ def run_inference(args: argparse.Namespace) -> dict:
             categories.append(rec.get("category", "Unknown"))
             unparseable_flags.append(is_unparseable)
 
-            record_out = {
-                "id": rec["id"],
-                "category": rec.get("category", "Unknown"),
-                "text": rec["text"],
-                "raw_output": raw_out,
-                "predicted_triples": [list(t) for t in triples],
-                "reference_triples": [list(t) for t in ref],
-                "is_unparseable": is_unparseable,
-            }
+            record_out = build_prediction_record(
+                sample_id=rec["id"],
+                category=rec.get("category", "Unknown"),
+                text=rec["text"],
+                raw_output=raw_out,
+                reference_triples=ref,
+                predicted_triples=triples,
+            )
+            if record_out["is_unparseable"] != is_unparseable:
+                raise ValueError("Parser flag disagrees with parsed prediction triples.")
+            prediction_records.append(record_out)
             f_jsonl.write(json.dumps(record_out, ensure_ascii=False) + "\n")
             formatted_line = " | ".join(f"({s} | {p} | {o})" for s, p, o in triples)
             f_txt.write(formatted_line + "\n")
@@ -276,6 +281,19 @@ def run_inference(args: argparse.Namespace) -> dict:
         "overall": overall_raw,
         "stratified": stratified,
     }
+
+    write_prediction_outputs(
+        pred_dir / f"{run_name}_results.json",
+        records=prediction_records,
+        metadata={
+            "branch": "llm",
+            "run_tag": run_name,
+            "model_id": args.model_id,
+            "mode": args.mode,
+            "split": "test",
+            "use_cot": args.use_cot,
+        },
+    )
 
     metrics_path = pred_dir / f"{run_name}_metrics.json"
     with open(metrics_path, "w", encoding="utf-8") as f_m:
@@ -313,6 +331,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--max_new_tokens", type=int, default=160, help="Max generated tokens")
     parser.add_argument("--max_samples", type=int, default=None, help="Limit number of test rows")
     return parser.parse_args()
+
 
 
 def main() -> None:

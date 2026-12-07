@@ -28,6 +28,19 @@ def test_hallucination_filter_handles_underscores_and_rejects_fabricated() -> No
     assert res["rejected"][0]["object_found"] is False
 
 
+def test_entity_filter_uses_casefold_and_whole_entity_boundaries() -> None:
+    source = "Joanne moved to New York."
+    assert entity_exists("NEW_YORK", source)
+    assert not entity_exists("Ann", source)
+
+
+def test_entity_filter_handles_punctuation_dates_and_numeric_units() -> None:
+    assert entity_exists("FC Spartak Moscow", "FC Spartak, Moscow.")
+    assert entity_exists("1964-10-13", "born on October 13, 1964")
+    assert entity_exists("185.0 (centimetres)", "185 centimetre tall")
+    assert not entity_exists("185 miles", "185 centimetre tall")
+
+
 def test_llm_prompts_clean_parse_and_sort() -> None:
     assert clean_entity('  "Aarhus_Airport"  ') == "Aarhus Airport"
 
@@ -41,6 +54,14 @@ def test_llm_prompts_clean_parse_and_sort() -> None:
     triples, is_unparseable = parse_llm_triples(raw)
     assert not is_unparseable
     assert triples == [("Aarhus Airport", "cityServed", "Aarhus, Denmark")]
+
+    model_output = (
+        "<|im_start|>assistant<|channel|>final<|im_sep|>"
+        "(John_Smith_(politician) | birthPlace | London)<|im_end|>"
+    )
+    nested_triples, nested_unparseable = parse_llm_triples(model_output)
+    assert not nested_unparseable
+    assert nested_triples == [("John Smith (politician)", "birthPlace", "London")]
 
     cot_target = format_target(triples, use_cot=True)
     assert "Entities:" in cot_target and "Triples:" in cot_target
