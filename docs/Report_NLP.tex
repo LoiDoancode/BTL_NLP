@@ -149,17 +149,71 @@ Knowledge Graph Construction, Text-to-Triples, Transformer, QLoRA, Small LLMs, W
 \subsubsection{Architectural and Training Enhancements}
 \todo{TODO (Hoang Lam Tung \& Doan Duy Loi): Pre-LayerNorm (Pre-LN), Weight Tying, Label Smoothing (eps = 0.1), Teacher Forcing, Curriculum Learning, Greedy \& Beam Search (B = 4).}
 
-\subsection{Parameter-Efficient Fine-Tuning of Pretrained LLMs (< 6B)}
-\todo{TODO (Nguyen Chi Phong): Supervised Fine-Tuning on 2 Pretrained LLMs strictly under 6B parameters.}
+\subsection{Parameter-Efficient Fine-Tuning of Pretrained LLMs (\texorpdfstring{$< 6$B}{< 6B})}
 
-\subsubsection{Model Selection Criteria (< 6B Parameters)}
-\todo{TODO (Nguyen Chi Phong): Overview of the 2 selected < 6B LLMs, parameter counts, VRAM constraints (<= 14 GB on T4), and selection rationale.}
+To contrast training an encoder--decoder model from random initialization against transferring rich parametric world knowledge, our second track adapts modern instruction-tuned causal language models strictly under the $6 \times 10^{9}$ parameter ceiling to the WebNLG+ text-to-triples task via Supervised Fine-Tuning (SFT) with Quantized Low-Rank Adaptation (QLoRA) \cite{dettmers2023qlora}. Given an input passage $\mathcal{T}$, the task is cast as conditional autoregressive generation over a chat-formatted prompt prefix $x = (x_1, \dots, x_{L_p})$ to produce a linearized target sequence $y = (y_1, \dots, y_{L_t})$ encoding the set of factual triples $\mathcal{G} = \{(s_i, p_i, o_i)\}_{i=1}^{K}$.
+
+\subsubsection{Model Selection Criteria (\texorpdfstring{$< 6$B}{< 6B} Parameters)}
+
+Candidate models were screened against five engineering and scientific criteria: (i) \textbf{strict parameter compliance} ($|\Theta| < 6\text{B}$ unquantized parameters); (ii) \textbf{memory efficiency}, requiring a 4-bit NormalFloat (NF4) footprint below $8\text{ GB}$ at batch size $2$ and sequence length $512$ so the pipeline remains reproducible on commodity $16\text{ GB}$ T4 GPUs while scaling to larger micro-batches on our NVIDIA GeForce RTX 4090 ($24\text{ GB}$ VRAM); (iii) \textbf{structured instruction adherence} with minimal format violations; (iv) \textbf{cross-family diversity} to avoid single-vendor bias; and (v) \textbf{open-weight availability} on Hugging Face. Based on systematic hardware profiling (\texttt{models/llm\_under6b/model\_survey.py}), we selected two state-of-the-art $4\text{B}$-class models from distinct architectural families:
+\begin{itemize}
+  \item \textbf{\texttt{Qwen/Qwen3-4B-Instruct-2507}} \cite{qwen3} (\texttt{Qwen3ForCausalLM}): $4.0225\text{B}$ base parameters ($4.1546\text{B}$ total with $r=64$ LoRA adapters). In 4-bit NF4 precision, base model loading requires $3.75\text{ GB}$ VRAM and a synthetic forward--backward probe ($B=2, L=512$) peaks at $6.39\text{ GB}$ VRAM.
+  \item \textbf{\texttt{nvidia/Llama-3.1-Nemotron-Nano-4B-v1.1}} \cite{nemotron4b} (\texttt{LlamaForCausalLM}): $4.5127\text{B}$ base parameters ($4.6344\text{B}$ total with $r=64$ LoRA adapters), distilled and pruned from Llama-3.1-8B-Instruct for high-accuracy structured extraction. Its 4-bit NF4 load footprint is $3.37\text{ GB}$ VRAM and the $B=2, L=512$ training probe peaks at $7.55\text{ GB}$ VRAM.
+\end{itemize}
 
 \subsubsection{QLoRA Setup and Target-Only Loss Masking}
-\todo{TODO (Nguyen Chi Phong): 4-bit NF4 quantization, LoRA rank/alpha/dropout, target modules, and prompt token masking (label = -100).}
+
+Full-parameter fine-tuning of a $4.5\text{B}$ model in 16-bit precision requires over $36\text{ GB}$ of GPU memory once gradients and AdamW states are materialized, and risks catastrophic forgetting of DBpedia lexical priors on mid-sized datasets. We therefore quantize all frozen pretrained linear weights $W_0 \in \mathbb{R}^{d_{\text{out}} \times d_{\text{in}}}$ to 4-bit NormalFloat (\texttt{nf4}) with double quantization and \texttt{bfloat16} dequantized compute \cite{dettmers2023qlora}, while injecting trainable low-rank adapters \cite{hu2022lora} into all seven self-attention and SwiGLU MLP projections ($\mathcal{M} = \{\texttt{q\_proj}, \texttt{k\_proj}, \texttt{v\_proj}, \texttt{o\_proj}, \texttt{gate\_proj}, \texttt{up\_proj}, \texttt{down\_proj}\}$):
+\begin{equation}
+  h = W_0 x + \frac{\alpha}{r} B A x, \qquad A \in \mathbb{R}^{r \times d_{\text{in}}}, \quad B \in \mathbb{R}^{d_{\text{out}} \times r},
+\end{equation}
+where $A$ is Kaiming-initialized, $B$ is initialized to zero, and $r \ll \min(d_{\text{in}}, d_{\text{out}})$. Because mapping natural-language paraphrases onto hundreds of exact camelCase DBpedia predicates requires substantial adapter capacity, we scale the rank to $r = 64$ with $\alpha = 128$ and dropout $0.05$ ($132.12\text{M}$ trainable parameters or $3.18\%$ for Qwen3-4B; $121.63\text{M}$ or $2.62\%$ for Nemotron-4B), and additionally conduct a controlled ablation at $r = 16, \alpha = 32$ ($33.03\text{M}$ trainable parameters, $0.81\%$).
+
+Crucially, computing causal language modeling loss over system instructions and input passages dilutes gradient signal away from triple formatting and predicate selection. We enforce strict \textbf{Target-Only Loss Masking}: for each concatenated sequence $z = [x_{1:L_p}; y_{1:L_t}]$ truncated to $L_{\max} = 512$, label indices at all prompt positions ($1 \le i \le L_p$) and dynamic right-padding positions are set to $-100$ (ignored by PyTorch cross-entropy), optimizing solely over the assistant's completion tokens and end-of-turn marker:
+\begin{equation}
+  \mathcal{L}_{\text{SFT}}(\theta_{\text{LoRA}}) = -\frac{1}{L_t} \sum_{t=1}^{L_t} \log P_{\theta}\!\left(y_t \,\middle|\, x_{1:L_p}, y_{<t}\right).
+\end{equation}
+Length-grouped dynamic batching (\texttt{group\_by\_length=True}) and activation gradient checkpointing are enabled alongside an 8-bit paged AdamW optimizer (\texttt{paged\_adamw\_8bit}) and cosine learning-rate schedule. Table~\ref{tab:llm_hyperparams} summarizes the complete SFT configuration.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Optimal QLoRA Fine-Tuning and Decoding Hyperparameters for Pretrained LLMs ($< 6$B).}
+  \label{tab:llm_hyperparams}
+  \footnotesize
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{Hyperparameter} & \textbf{Qwen3-4B-Instruct-2507} & \textbf{Llama-3.1-Nemotron-Nano-4B-v1.1} \\
+    \midrule
+    Architecture / Base Params & \texttt{Qwen3ForCausalLM} ($4.02\text{B}$) & \texttt{LlamaForCausalLM} ($4.51\text{B}$) \\
+    Quantization & 4-bit NF4 + Double Quant (\texttt{bf16}) & 4-bit NF4 + Double Quant (\texttt{bf16}) \\
+    LoRA Rank ($r$) / Alpha ($\alpha$) / Dropout & $64$ (ablation: $16$) / $128$ ($32$) / $0.05$ & $64$ / $128$ / $0.05$ \\
+    Target Modules & \multicolumn{2}{l}{\texttt{q\_proj, k\_proj, v\_proj, o\_proj, gate\_proj, up\_proj, down\_proj}} \\
+    Trainable Params ($r=64$) & 132,120,576 ($3.18\%$) & 121,634,816 ($2.62\%$) \\
+    Optimizer \& Scheduler & \multicolumn{2}{l}{\texttt{paged\_adamw\_8bit} ($\text{lr}=2\times 10^{-4}$, weight decay $0.01$, cosine, warmup $5\%$)} \\
+    Micro-Batch $\times$ Grad Accum (Eff.\ BS) & $16 \times 2 = 32$ (CoT: $8 \times 4 = 32$) & $16 \times 2 = 32$ \\
+    Epochs / Max Seq Length / Seed & $1$ (35,426 pairs) / $512$ / $42$ & $1$ (35,426 pairs) / $512$ / $42$ \\
+    Inference Decoding & Greedy ($B=64$, $L_{\text{new}}=160$ / $256$ CoT) & Greedy ($B=64$, $L_{\text{new}}=160$) \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
 
 \subsubsection{Triplet Sorting Normalization and Entity-First CoT Prompting}
-\todo{TODO (Nguyen Chi Phong): Prompt template, subject-order triplet sorting, and Entity-First Chain-of-Thought prompting.}
+
+We introduce three inference- and data-centric refinements tailored to generative knowledge graph extraction:
+\begin{enumerate}
+  \item \textbf{Reasoning-Mode Suppression:} Both Qwen3 and Nemotron-Nano support extended latent chain-of-thought blocks (\texttt{<think>...</think>}). In preliminary 3-shot probing without suppression, Nemotron consumed its entire generation budget deliberating rather than emitting triples ($25.5\%$ unparseable rate). We explicitly disable latent thinking in the chat template renderer (\texttt{enable\_thinking=False} for Qwen3; prepending \texttt{detailed thinking off} to the system message for Nemotron), reducing syntax failures to near zero.
+  \item \textbf{Subject-Order Canonical Triplet Sorting:} Although reference triple sets $\mathcal{G}$ are mathematically unordered, WebNLG+ \cite{castro2020webnlg} entries store triples in arbitrary order, causing standard SFT to penalize valid permutations. Prior to training, we sort $\mathcal{G}$ deterministically by the character offset $\operatorname{pos}(s_i, \mathcal{T})$ of each subject's first case-insensitive mention in passage $\mathcal{T}$ (breaking ties lexicographically by $(s_i, p_i, o_i)$), aligning autoregressive target generation with natural left-to-right reading order.
+  \item \textbf{Entity-First Chain-of-Thought (CoT) Prompting:} In complex multi-relation sentences ($\ge 3$ triples), direct generation occasionally omits secondary entities or conflates overlapping arguments. We formulate a compact, deterministic two-stage target format executed in a single forward generation pass:
+  \begin{quote}\footnotesize\ttfamily\raggedright
+    Entities: Est\'{a}dio Municipal Coaracy da Mata Fonseca; Arapiraca; Agremia\c{c}\~{a}o Sportiva Arapiraquense; ...\\
+    Triples:\\
+    (Est\'{a}dio Municipal Coaracy da Mata Fonseca | location | Arapiraca)\\
+    (Agremia\c{c}\~{a}o Sportiva Arapiraquense | ground | Est\'{a}dio Municipal Coaracy da Mata Fonseca)
+  \end{quote}
+  Explicitly enumerating grounded entities before emitting relational tuples acts as a lightweight structural scaffold while remaining $100\%$ compatible with downstream rule-based triplet extraction (which strips the \texttt{Entities:} header).
+\end{enumerate}
 
 \subsection{Post-Processing, Hallucination Filtering, and Knowledge Graph Fusion}
 \todo{TODO (Bui Thi Bich Phuong): Output parsing, Entity Hallucination Filter, deduplication, and KG Fusion (.gexf / .json).}
@@ -173,7 +227,38 @@ Knowledge Graph Construction, Text-to-Triples, Transformer, QLoRA, Small LLMs, W
 \todo{TODO (Bui Thi Bich Phuong): Full-triple Micro Precision/Recall/F1 (deduplicated predictions, order-invariant), Macro F1, Exact-Set Accuracy, and unparseable output rate.}
 
 \subsection{Quantitative Comparison and Computational Cost}
-\todo{TODO (Bui Thi Bich Phuong \& Team): Comparison table across 3 models (Scratch vs. LLM-1 < 6B vs. LLM-2 < 6B), ablation results, training/validation loss curves, peak VRAM, training time, and inference latency.}
+\todo{TODO (Bui Thi Bich Phuong): Integrate From-Scratch Transformer test row and 3-model comparative synthesis alongside the Pretrained LLM results below.}
+
+Table~\ref{tab:llm_ablation_cost} reports the full-test evaluation (all 1,779 WebNLG+ 2020 test passages across $19$ DBpedia categories, verified with the unified \texttt{eval/metrics.py} scorer) and RTX 4090 hardware profiles for our $< 6\text{B}$ LLM experiments, while Figure~\ref{fig:llm_loss_curves} plots the corresponding training and validation loss trajectories. Three empirical findings stand out: (i) \textbf{necessity of domain-aligned SFT}---off-the-shelf 3-shot prompting yields only $0.2706$ Micro F1 on Qwen3-4B and $0.0359$ on Nemotron-4B because unaligned models paraphrase predicates rather than emitting exact DBpedia ontology identifiers, whereas 1-epoch QLoRA SFT boosts Micro F1 to $0.5587$ ($+28.8\text{ pts}$) and $0.5413$ ($+50.5\text{ pts}$), respectively, with $0.00\%$ unparseable outputs; (ii) \textbf{adapter capacity}---increasing LoRA rank from $r=16$ to $r=64$ on Qwen3-4B lowers validation loss by $17.7\%$ ($0.0235 \rightarrow 0.0193$) and improves both Micro F1 ($0.5543 \rightarrow 0.5587$) and Exact-Set Accuracy ($0.3479 \rightarrow 0.3558$); and (iii) \textbf{Entity-First CoT}---explicitly listing grounded entities prior to triple generation achieves the lowest validation loss ($0.0130$) and highest overall Micro F1 ($0.5683$) and Macro F1 ($0.5575$), at a modest latency trade-off ($138.1\text{ ms}$ vs.\ $93.5\text{ ms/sample}$).
+
+\begin{table}[htbp]
+  \centering
+  \caption{WebNLG+ 2020 Full-Test Performance ($N = 1{,}779$) and RTX 4090 Computational Cost of Pretrained LLMs ($< 6$B).}
+  \label{tab:llm_ablation_cost}
+  \footnotesize
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{lccccccccc}
+    \toprule
+    \textbf{Model \& Variant} & \textbf{Micro P} & \textbf{Micro R} & \textbf{Micro F1} & \textbf{Macro F1} & \textbf{Exact} & \textbf{Unparse.} & \textbf{Val Loss} & \textbf{Train VRAM / Time} & \textbf{Latency} \\
+    \midrule
+    Qwen3-4B (3-shot Pre-SFT) & 0.2666 & 0.2749 & 0.2706 & 0.2802 & 0.0961 & 0.06\% & --- & --- & 264.0 ms \\
+    Nemotron-4B (3-shot Pre-SFT) & 0.0343 & 0.0378 & 0.0359 & 0.0443 & 0.0152 & 1.57\% & --- & --- & 166.6 ms \\
+    \midrule
+    Nemotron-4B SFT (Std, $r=64$) & 0.5322 & 0.5506 & 0.5413 & 0.5306 & 0.3142 & \textbf{0.00\%} & 0.0239 & 16.62 GB / 35.2 m & \textbf{88.0 ms} \\
+    Qwen3-4B SFT (Std, $r=16$) & 0.5408 & 0.5684 & 0.5543 & 0.5563 & 0.3479 & 0.06\% & 0.0235 & 17.74 GB / 36.6 m & 91.5 ms \\
+    Qwen3-4B SFT (Std, $r=64$) & 0.5478 & 0.5700 & 0.5587 & 0.5523 & \textbf{0.3558} & \textbf{0.00\%} & 0.0193 & 18.28 GB / 37.3 m & 93.5 ms \\
+    \textbf{Qwen3-4B SFT (CoT, $r=64$)} & \textbf{0.5633} & \textbf{0.5733} & \textbf{0.5683} & \textbf{0.5575} & 0.3485 & 0.06\% & \textbf{0.0130} & \textbf{13.45 GB} / 48.5 m & 138.1 ms \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.98\textwidth]{images/llm_loss_curves.png}
+  \caption{Target-only masked training loss (left) and WebNLG+ validation loss (right) across optimization steps for $< 6$B QLoRA SFT variants on a single RTX 4090 GPU.}
+  \label{fig:llm_loss_curves}
+\end{figure}
 
 \subsection{Qualitative Examples and KG Visualization}
 \todo{TODO (Bui Thi Bich Phuong): Case studies comparing generated triples and visual excerpt of the fused Knowledge Graph.}
@@ -199,7 +284,22 @@ Knowledge Graph Construction, Text-to-Triples, Transformer, QLoRA, Small LLMs, W
 \begin{thebibliography}{9}
 
 \bibitem{vaswani2017attention}
-A.~Vaswani \emph{et~al.}, ``Attention is all you need,'' in \emph{Proc. NeurIPS}, 2017.
+A.~Vaswani \emph{et~al.}, ``Attention is all you need,'' in \emph{Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)}, 2017, pp.~5998--6008.
+
+\bibitem{castro2020webnlg}
+T.~Castro~Ferreira \emph{et~al.}, ``The 2020 bilingual, bi-directional WebNLG+ shared task: Overview and evaluation results (WebNLG+ 2020),'' in \emph{Proc. 3rd Int. Workshop Natural Lang. Gener. Semantic Web (WebNLG+)}, 2020, pp.~55--76.
+
+\bibitem{hu2022lora}
+E.~J. Hu \emph{et~al.}, ``LoRA: Low-rank adaptation of large language models,'' in \emph{Proc. Int. Conf. Learn. Represent. (ICLR)}, 2022.
+
+\bibitem{dettmers2023qlora}
+T.~Dettmers, A.~Pagnoni, A.~Holtzman, and L.~Zettlemoyer, ``QLoRA: Efficient finetuning of quantized LLMs,'' in \emph{Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)}, 2023, pp.~10088--10115.
+
+\bibitem{qwen3}
+Qwen Team, ``Qwen3 technical report,'' \emph{arXiv preprint arXiv:2505.09388}, 2025.
+
+\bibitem{nemotron4b}
+NVIDIA, ``Llama-3.1-Nemotron-Nano-4B-v1.1: Compact reasoning and instruction-tuned language model,'' Hugging Face Model Hub, 2025. [Online]. Available: \url{https://huggingface.co/nvidia/Llama-3.1-Nemotron-Nano-4B-v1.1}
 
 \end{thebibliography}
 

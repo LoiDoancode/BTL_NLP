@@ -33,7 +33,7 @@
 | **Tuần 1** | `16/11` – `22/11` | Setup & From-Scratch | Tiền xử lý WebNLG+ 2020, BPE Tokenizer, dựng lõi Transformer Scratch & Baseline | ✅ Hoàn thành | 100% |
 | **Tuần 2** | `23/11` – `29/11` | SFT 2 LLMs & Cải tiến | Pipeline QLoRA (`Qwen3-4B`, `Llama-3.1-Nemotron-Nano-4B`), Pre-LN, Weight Tying, CoT Prompting | 🔄 Đang thực hiện | 75% |
 | **Tuần 3** | `30/11` – `06/12` | Đánh giá & KG Fusion | Đo Micro/Macro P/R/F1, Exact-Set, lọc ảo giác, hợp nhất KG, Error Analysis | 🔄 Đang thực hiện | 75% |
-| **Tuần 4** | `07/12` – `13/12` | Báo cáo & Thuyết trình | Hoàn thiện báo cáo IEEE 6 trang (EN), Slide bảo vệ, chuẩn hóa GitHub repo | ⬜ Chưa bắt đầu | 0% |
+| **Tuần 4** | `07/12` – `13/12` | Báo cáo & Thuyết trình | Hoàn thiện báo cáo IEEE 6 trang (EN), Slide bảo vệ, chuẩn hóa GitHub repo | 🔄 Đang thực hiện | 63% |
 
 ---
 
@@ -158,7 +158,7 @@
 - [ ] Thiết kế Slide phần Kiến trúc Transformer Scratch.
 
 ### 3. Nguyễn Chí Phong (`24020268`) — *Pretrained LLMs Fine-tuning*
-- [ ] Viết **Section IV.B & IV.C (Pretrained LLMs, QLoRA, Loss Masking & Prompting)** kèm bảng siêu tham số & chi phí GPU.
+- [x] Viết **Section IV.B & IV.C (Pretrained LLMs, QLoRA, Loss Masking & Prompting)** kèm bảng siêu tham số & chi phí GPU.
 - [ ] Thiết kế Slide phần Fine-tuning Pretrained LLMs.
 
 ### 4. Bùi Thị Bích Phượng (`24021601`) — *Evaluation & KG Fusion*
@@ -175,7 +175,7 @@
 |------------|:----------:|:------------:|------------------------|---------------------|
 | Doãn Duy Lợi | ✅ | 100% | `scripts/plot_scratch_loss.py`, `scripts/reproduce_scratch.py`, `docs/images/scratch_loss_curves.png` | Chốt kết quả Scratch (`val_loss`: `9.3493` → `8.8163`, `-5.70%`), xuất đồ thị Loss & script tái lập `reproduce_scratch.py` |
 | Hoàng Lâm Tùng | ✅ | 100% | `scripts/ablation_scratch.py`, `outputs/checkpoints/scratch_ablation.json`, `scripts/plot_transformer_arch.py`, `docs/images/transformer_preln_architecture.{png,svg}`, `models/scratch/*` | Hoàn tất ablation 4 biến thể Pre-LN/Weight Tying, vẽ sơ đồ khối kiến trúc Pre-LN chuẩn IEEE và chuẩn hóa docstring/type hints toàn bộ `models/scratch/` |
-| Nguyễn Chí Phong | ⬜ | 0% | | |
+| Nguyễn Chí Phong | 🔄 | 50% | `docs/Report_NLP.tex`, `docs/Report_NLP.pdf` | Đã viết xong toàn bộ phần LaTeX Pretrained LLMs (`< 6B`), QLoRA, Loss Masking, CoT, 2 bảng số liệu/siêu tham số, chèn `llm_loss_curves.png` & compile PDF kiểm tra |
 | Bùi Thị Bích Phượng | ⬜ | 0% | | |
 
 ---
