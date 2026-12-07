@@ -7,6 +7,7 @@ import re
 from typing import TypeAlias
 Triple: TypeAlias = tuple[str, str, str]
 
+<<<<<<< Updated upstream
 def clean_text(text: str) -> str:
     """Xóa các ký tự đặc biệt, khoảng trắng thừa, và chuẩn hóa văn bản."""
     special_tokens = [
@@ -18,6 +19,30 @@ def clean_text(text: str) -> str:
     for token in special_tokens:
         text = text.replace(token, "")
 
+=======
+_THINK_BLOCK_RE = re.compile(r"<think>.*?</think>", flags=re.DOTALL | re.IGNORECASE)
+_SPECIAL_TOKEN_RE = re.compile(
+    r"<\|(?:im_start|start_header_id)\|>\s*"
+    r"(?:system|developer|user|assistant|tool)?"
+    r"(?:\s*<\|end_header_id\|>)?"
+    r"|<\|(?:channel|meta_sep|meta_start)\|>\s*"
+    r"(?:analysis|final|commentary|justify|confidence|summary|complete|notification|delegate_summary|juicepred)\b"
+    r"|<\|[^|]+\|>"
+    r"|\[(?:BOS|EOS|PAD)\]|</?(?:bos|eos|pad|s)>",
+    flags=re.IGNORECASE,
+)
+
+
+def strip_special_tokens(text: str) -> str:
+    """Strip Qwen/ChatML, Llama, and common tokenizer markers without joining lines."""
+    text = _THINK_BLOCK_RE.sub("", text)
+    return _SPECIAL_TOKEN_RE.sub("", text)
+
+
+def clean_text(text: str) -> str:
+    """Xóa khối <think>, các special token của LLM/Scratch và chuẩn hóa khoảng trắng."""
+    text = strip_special_tokens(text)
+>>>>>>> Stashed changes
     return re.sub(r"\s+", " ", text).strip()
 
 def parse_triplet(text: str) -> list[Triple]:
