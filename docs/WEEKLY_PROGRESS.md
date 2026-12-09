@@ -137,7 +137,7 @@
 ### 📝 Tổng kết Tuần 3
 | Thành viên | Trạng thái | % Hoàn thành | Sản phẩm / Link Commit | Ghi chú / Vướng mắc |
 |------------|:----------:|:------------:|------------------------|---------------------|
-| Doãn Duy Lợi | ✅ | 100% | `scripts/plot_scratch_loss.py`, `scripts/reproduce_scratch.py`, `docs/images/scratch_loss_curves.png` | Chốt kết quả Scratch (`val_loss`: `9.3493` → `8.8163`, `-5.70%`), xuất đồ thị Loss & script tái lập `reproduce_scratch.py` |
+| Doãn Duy Lợi | ✅ | 100% | `scripts/plot_scratch_loss.py`, `scripts/reproduce_scratch.py`, `docs/images/scratch_loss_curves.png`, `outputs/predictions/scratch_beam_test.json` | Chốt kết quả Scratch 20-epoch (`val_loss`: `1.4652` → `1.3865`, `-5.37%`), xuất đủ `1,779` predictions tập test (Micro F1 `0.3092`), đồ thị Loss & script tái lập |
 | Hoàng Lâm Tùng | ✅ | 100% | `scripts/ablation_scratch.py`, `outputs/checkpoints/scratch_ablation.json`, `scripts/plot_transformer_arch.py`, `docs/images/transformer_preln_architecture.{png,svg}`, `models/scratch/*` | Hoàn tất ablation 4 biến thể Pre-LN/Weight Tying, vẽ sơ đồ khối kiến trúc Pre-LN chuẩn IEEE và chuẩn hóa docstring/type hints toàn bộ `models/scratch/` |
 | Nguyễn Chí Phong | ✅ | 100% | `scripts/export_llm_test_predictions.py`, `scripts/plot_llm_loss.py`, `outputs/predictions/{qwen3_4b_cot,qwen3_4b_std,nemotron_4b_std}_test.json`, `outputs/checkpoints/llm_week3_report.json`, `docs/images/llm_loss_curves.png` | Xuất full `1,779` predictions tập test chuẩn schema bàn giao Phượng, đối chiếu `eval/*` chính thức (`Qwen3-4B_cot` F1 `0.5683`, `Nemotron-4B_std` F1 `0.5413`), xuất biểu đồ Loss & bảng phần cứng/siêu tham số |
 | Bùi Thị Bích Phượng | ⬜ | 0% | | |
@@ -149,9 +149,9 @@
 **Đầu ra cần đạt (Deliverables):** File PDF báo cáo IEEE (tiếng Anh, $\ge 6$ trang), Slide `.pptx`, GitHub repo chuẩn hóa có thể tái lập.
 
 ### 1. Doãn Duy Lợi (`24021549`) — *Data Pipeline & Training Strategy*
-- [ ] Viết **Section I (Abstract)**, **Section II (Introduction)**, **Section III (Related Work)** báo cáo IEEE.
-- [ ] Chuẩn hóa toàn bộ cấu trúc GitHub repo (seed cố định, `requirements.txt`, script chạy end-to-end, `README.md`).
-- [ ] Thiết kế Slide phần Giới thiệu bài toán & Dữ liệu.
+- [x] Viết **Section I (Abstract)**, **Section II (Introduction)**, **Section III (Related Work)** báo cáo IEEE.
+- [x] Chuẩn hóa toàn bộ cấu trúc GitHub repo (seed cố định, `requirements.txt`, script chạy end-to-end, `README.md`).
+- [x] Thiết kế Slide phần Giới thiệu bài toán & Dữ liệu.
 
 ### 2. Hoàng Lâm Tùng (`24021661`) — *Transformer From-Scratch Core*
 - [ ] Viết **Section IV.A (Methodology — From-Scratch Transformer)** với công thức toán học & sơ đồ khối Pre-LN.
@@ -173,7 +173,7 @@
 ### 📝 Tổng kết Tuần 4
 | Thành viên | Trạng thái | % Hoàn thành | Sản phẩm / Link Commit | Ghi chú / Vướng mắc |
 |------------|:----------:|:------------:|------------------------|---------------------|
-| Doãn Duy Lợi | ✅ | 100% | `scripts/plot_scratch_loss.py`, `scripts/reproduce_scratch.py`, `docs/images/scratch_loss_curves.png` | Chốt kết quả Scratch (`val_loss`: `9.3493` → `8.8163`, `-5.70%`), xuất đồ thị Loss & script tái lập `reproduce_scratch.py` |
+| Doãn Duy Lợi | ✅ | 100% | `docs/Report_NLP.{tex,pdf}`, `README.md`, `scripts/run_pipeline.py`, `scripts/build_slides_part1.py`, `docs/slides/Slides_Part1_Intro_Data_Loi.pptx` | Hoàn tất Section I (Abstract), II (Introduction), III (Related Work), IV.A (Problem Formulation & Data Preprocessing) + compile PDF 7 trang, chuẩn hóa repo & `run_pipeline.py`, hoàn thành bộ 6 slide Phần 1 |
 | Hoàng Lâm Tùng | ✅ | 100% | `scripts/ablation_scratch.py`, `outputs/checkpoints/scratch_ablation.json`, `scripts/plot_transformer_arch.py`, `docs/images/transformer_preln_architecture.{png,svg}`, `models/scratch/*` | Hoàn tất ablation 4 biến thể Pre-LN/Weight Tying, vẽ sơ đồ khối kiến trúc Pre-LN chuẩn IEEE và chuẩn hóa docstring/type hints toàn bộ `models/scratch/` |
 | Nguyễn Chí Phong | 🔄 | 50% | `docs/Report_NLP.tex`, `docs/Report_NLP.pdf` | Đã viết xong toàn bộ phần LaTeX Pretrained LLMs (`< 6B`), QLoRA, Loss Masking, CoT, 2 bảng số liệu/siêu tham số, chèn `llm_loss_curves.png` & compile PDF kiểm tra |
 | Bùi Thị Bích Phượng | ⬜ | 0% | | |

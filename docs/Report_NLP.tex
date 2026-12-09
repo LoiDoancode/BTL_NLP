@@ -120,7 +120,7 @@
 \vspace{6pt}
 
 \begin{abstract}
-\todo{TODO (Doan Duy Loi): Summarize the Text-to-Triples problem, the two parallel approaches (From-Scratch Transformer and 2 Pretrained LLMs < 6B), key enhancements, and main Micro F1 / Exact-Set Accuracy results.}
+Constructing structured Knowledge Graphs (KGs) directly from unstructured natural language text---formulated as the \textit{Text-to-Triples} extraction task---is a core challenge in information extraction due to multi-relation sentences, overlapping entities, strict ontology schemas, and factual hallucination. In this paper, we present an end-to-end comparative study of two distinct neural paradigms on the WebNLG+ 2020 English benchmark ($35{,}426$ training, $1{,}667$ validation, and $1{,}779$ test passages spanning $19$ DBpedia categories, including $3$ unseen test domains). First, we implement an encoder--decoder Transformer strictly from scratch in pure PyTorch (6 encoder / 6 decoder layers, $d_{\text{model}}=512$, $8$ heads, $d_{\text{ff}}=2048$) paired with a custom Byte-Level BPE tokenizer ($14{,}105$ tokens) trained solely on the training split, and enhance it with Pre-LayerNorm, Weight Tying, Label Smoothing, 3-stage Curriculum Learning, and Beam Search ($B=4$). These refinements reduce parameter count by $21.96\%$ ($65.82\text{M} \rightarrow 51.36\text{M}$) and validation loss by $5.37\%$ ($1.4652 \rightarrow 1.3865$), achieving $0.3092$ full-triple Micro F1 ($0.5239$ on seen categories) and $0.1237$ Exact-Set Accuracy with only $0.34\%$ unparseable outputs. Second, we adapt two open-weight pretrained Large Language Models strictly under $6\text{B}$ parameters---\texttt{Qwen3-4B-Instruct-2507} ($4.02\text{B}$) and \texttt{Llama-3.1-Nemotron-Nano-4B-v1.1} ($4.51\text{B}$)---via 4-bit QLoRA Supervised Fine-Tuning with Target-Only Loss Masking, Canonical Subject-Order Sorting, and Entity-First Chain-of-Thought (CoT) prompting. Our best QLoRA model (\texttt{Qwen3-4B CoT}, $r=64$) reaches $0.5683$ Micro F1, $0.5575$ Macro F1, and $0.3485$ Exact-Set Accuracy ($+25.91$ F1 points over the from-scratch Transformer), demonstrating the decisive role of pretrained parametric priors for zero-shot generalization to unseen domains and entities. Finally, we integrate heuristic entity hallucination filtering and multi-document graph fusion to construct a consolidated Knowledge Graph ($909$ nodes, $2{,}025$ deduplicated triples). All code, configurations, and reproducibility scripts are publicly released.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -130,15 +130,59 @@ Knowledge Graph Construction, Text-to-Triples, Transformer, QLoRA, Small LLMs, W
 \vspace{6pt}
 
 \section{Introduction}
-\todo{TODO (Doan Duy Loi): Background on Knowledge Graph construction from unstructured text, challenges (multi-triple sentences, overlapping relations, hallucination), and group contributions.}
+
+Knowledge Graphs (KGs) represent real-world facts as structured relational triples $(s, p, o)$ linking a \emph{subject} entity $s$ to an \emph{object} entity or literal value $o$ via a typed \emph{predicate} $p$. Large-scale KGs such as DBpedia and Wikidata underpin modern question answering, semantic search, fact verification, and retrieval-augmented generation (RAG). Yet the vast majority of human knowledge resides in unstructured free text, making automated \emph{Text-to-Triples} extraction---converting raw English sentences into canonical, schema-compliant relational triples and merging them across documents---a foundational problem in Natural Language Processing (NLP) \cite{castro2020webnlg}.
+
+End-to-end Text-to-Triples extraction poses four coupled difficulties that expose the limitations of naive sequence models:
+\begin{enumerate}
+  \item \textbf{Multi-triple and overlapping structures:} A single passage frequently encodes $3$ to $7$ interconnected facts where entities participate in multiple relations simultaneously (Single-Entity Overlap and Entity-Pair Overlap), requiring long-range coreference resolution.
+  \item \textbf{Strict schema adherence:} Under full-triple evaluation, a predicted triple is scored correct only if its subject, camelCase DBpedia predicate, and object match the ground truth simultaneously; minor lexical paraphrases or formatting errors incur full precision and recall penalties.
+  \item \textbf{Unseen domain and entity generalization:} Real-world KGs continually encounter novel entity names and out-of-domain categories. In WebNLG+ 2020, $813$ of $1{,}779$ test passages ($45.7\%$) belong to three categories (\texttt{MusicalWork}, \texttt{Film}, \texttt{Scientist}) completely absent from training, testing whether a model truly abstracts relational syntax rather than memorizing training entities.
+  \item \textbf{Hallucination and cross-document fusion:} Autoregressive decoders may fabricate unsupported entities or emit duplicate/conflicting assertions across sentences, necessitating post-hoc grounding filters and graph-level deduplication.
+\end{enumerate}
+
+To systematically investigate how model capacity and pretraining affect these challenges under realistic academic compute budgets, we design and evaluate two parallel end-to-end tracks on the WebNLG+ 2020 benchmark \cite{castro2020webnlg}: (i) a \textbf{From-Scratch Encoder--Decoder Transformer} built entirely in native PyTorch without high-level \texttt{nn.Transformer} wrappers, serving as a controlled baseline for learning relational extraction purely from task supervision; and (ii) \textbf{Parameter-Efficient Fine-Tuning (QLoRA)} of two modern open-weight LLMs strictly below $6\text{B}$ parameters (\texttt{Qwen3-4B-Instruct-2507} \cite{qwen3} and \texttt{Llama-3.1-Nemotron-Nano-4B-v1.1} \cite{nemotron4b}).
+
+Our principal contributions are summarized as follows:
+\begin{itemize}
+  \item \textbf{Reproducible data and tokenization pipeline:} We construct a clean, leak-free WebNLG+ 2020 preprocessing pipeline with a unified triple linearization contract \texttt{(s | p | o)} and a custom Byte-Level BPE tokenizer ($14{,}105$ tokens) trained exclusively on the training split.
+  \item \textbf{Enhanced from-scratch Transformer:} Beyond implementing the canonical Vaswani et al.~\cite{vaswani2017attention} base architecture ($6\text{L}/6\text{L}, d_{\text{model}}=512, 8\text{ heads}, d_{\text{ff}}=2048$), we integrate Pre-LayerNorm \cite{xiong2020preln}, Weight Tying \cite{press2017tying}, 3-stage Curriculum Learning \cite{bengio2009curriculum}, and Beam Search ($B=4$), cutting parameters by $21.96\%$ and validation loss by $5.37\%$.
+  \item \textbf{Controlled $<6\text{B}$ LLM QLoRA study:} We benchmark two distinct $4\text{B}$-class families with Target-Only Loss Masking, Canonical Subject-Order Sorting, LoRA rank ablation ($r=16$ vs.\ $r=64$), and Entity-First CoT prompting on a single $24\text{ GB}$ GPU, pushing full-test Micro F1 to $0.5683$.
+  \item \textbf{Unified evaluation, error analysis, and KG fusion:} We evaluate all models on the exact same $1{,}779$ test passages across overall, triple-count, and seen/unseen domain strata, couple predictions with heuristic hallucination filtering, and merge extracted triples into a unified Knowledge Graph (\texttt{.gexf}/\texttt{.json}).
+\end{itemize}
 
 \section{Related Work}
-\todo{TODO (Doan Duy Loi): Survey classical RE/NER pipelines, Seq2Seq triple generation, Transformer Base (Vaswani et al., 2017), and Pretrained LLMs with PEFT (LoRA/QLoRA).}
+
+\subsection{Pipeline vs.\ End-to-End Generative Triple Extraction}
+Classical Knowledge Graph construction relied on multi-stage pipelines comprising Named Entity Recognition (NER), Entity Linking, and pairwise Relation Classification (RC) \cite{devlin2019bert}. While modular, pipeline architectures suffer from error propagation---missed entity spans cannot be recovered by downstream relation classifiers---and struggle when entity pairs share multiple overlapping predicates. To overcome cascading errors, joint neural architectures and sequence-to-sequence (Seq2Seq) linearization frameworks were introduced. Notably, REBEL \cite{huguet2021rebel} reframed relation extraction as autoregressive translation from text to linearized triple tokens using pretrained BART \cite{lewis2020bart}, achieving strong multi-triple recall across WebNLG and NYT benchmarks. Our work adopts this Seq2Seq linearization paradigm while explicitly contrasting an unpretrained Transformer trained from scratch against instruction-tuned causal LLMs.
+
+\subsection{Encoder--Decoder Transformers and Training Stabilization}
+The Transformer architecture \cite{vaswani2017attention} replaced recurrent encoders with multi-head self-attention and cross-attention, enabling parallel sequence modeling and global context aggregation. However, training deep Post-LayerNorm (Post-LN) Transformers from random initialization on mid-sized datasets is notoriously sensitive to warmup schedules and gradient instability. Prior studies demonstrated that moving Layer Normalization inside the residual branch---Pre-LayerNorm (Pre-LN) \cite{xiong2020preln}---produces well-behaved gradients at initialization and accelerates convergence, while tying input embedding and output projection weights \cite{press2017tying} reduces overfitting and parameter overhead. Complementary training strategies such as Curriculum Learning \cite{bengio2009curriculum} further stabilize Seq2Seq optimization by presenting structurally simpler single-triple passages before complex multi-relation compositions.
+
+\subsection{Small Pretrained LLMs and Parameter-Efficient Fine-Tuning}
+Recent open-weight instruction-tuned LLMs in the $3\text{B}$--$5\text{B}$ range, such as Qwen3-4B \cite{qwen3} and Llama-3.1-Nemotron-Nano-4B \cite{nemotron4b}, distill extensive factual and syntactic priors into compact footprints suitable for single-GPU deployment. Adapting these models via Low-Rank Adaptation (LoRA) \cite{hu2022lora} freezes pretrained weights and optimizes low-rank update matrices, while QLoRA \cite{dettmers2023qlora} combines 4-bit NormalFloat (NF4) quantization with paged optimizers to cut fine-tuning memory by over $4\times$ without sacrificing downstream accuracy. In generative structured extraction, combining QLoRA with target-only loss masking and lightweight entity-first prompting has emerged as an effective alternative to full-model fine-tuning, bridging the gap between general-purpose LLMs and strict KG ontology schemas \cite{castro2020webnlg}.
 
 \section{Methodology}
 
 \subsection{Problem Formulation and Data Preprocessing}
-\todo{TODO (Doan Duy Loi): WebNLG+ 2020 (GEM/web\_nlg) preprocessing, triplet linearization format (s | p | o), and Custom BPE Tokenizer trained solely on the training split.}
+
+\subsubsection{Task Definition and Interface Contract}
+Let $\mathcal{T}$ denote an unstructured English passage. The goal of Text-to-Triples extraction is to learn a mapping $f_\theta: \mathcal{T} \mapsto \mathcal{G}$, where $\mathcal{G} = \{(s_i, p_i, o_i)\}_{i=1}^{K}$ is a set of factual triples grounded in $\mathcal{T}$. Because both our from-scratch encoder--decoder model and our fine-tuned causal LLMs operate over token sequences, we establish a strict, model-agnostic linearization contract so that all models share the identical downstream parser (\texttt{eval/parser.py}) and evaluator (\texttt{eval/metrics.py}):
+\begin{quote}\footnotesize\ttfamily
+  (Subject1 | Predicate1 | Object1) | (Subject2 | Predicate2 | Object2)
+\end{quote}
+Individual triple slots are delimited by \texttt{ | } inside parentheses, and multiple triples are separated by \texttt{ | } (or newlines for LLM outputs). During evaluation, parsed triples are normalized (whitespace trimming, underscore-to-space normalization, case-insensitive matching) and deduplicated into an unordered set.
+
+\subsubsection{WebNLG+ 2020 Dataset Preprocessing}
+We use the official English split of WebNLG+ 2020 (\texttt{GEM/web\_nlg}) \cite{castro2020webnlg}, originally designed for bidirectional RDF-to-text and text-to-RDF benchmarking. Our preprocessing script (\texttt{data/prepare\_webnlg.py}) performs deterministic cleaning and flattening:
+\begin{itemize}
+  \item \textbf{Record flattening:} Each WebNLG+ entry pairs a set of DBpedia RDF triples with one or more human-authored verbalizations (\texttt{lex}). Every valid verbalization is expanded into an independent $(\mathcal{T}, \mathcal{G})$ training or evaluation pair while preserving its original DBpedia \texttt{category} and triple count $K = |\mathcal{G}|$.
+  \item \textbf{String and entity normalization:} Raw underscores in DBpedia entity names (e.g., \texttt{New\_York\_City}) are normalized to spaces, outer quotation marks are stripped consistently, and empty or malformed records are discarded.
+  \item \textbf{Split statistics:} After preprocessing, the corpus comprises $35{,}426$ training pairs ($104{,}799$ triples across $16$ DBpedia categories), $1{,}667$ validation pairs ($4{,}841$ triples across the same $16$ seen categories), and $1{,}779$ test pairs ($5{,}639$ triples across $19$ categories: $966$ passages from the $16$ seen categories and $813$ passages from $3$ completely unseen categories---\texttt{MusicalWork}, \texttt{Film}, and \texttt{Scientist}). By complexity, the test split contains $369$ single-triple ($K=1$), $349$ two-triple ($K=2$), and $1{,}061$ multi-triple ($K \ge 3$) passages.
+\end{itemize}
+
+\subsubsection{Leak-Free Custom Byte-Level BPE Tokenizer}
+For the From-Scratch Transformer track, we train a dedicated Byte-Level Byte-Pair Encoding (BPE) tokenizer \cite{sennrich2016bpe} (\texttt{tokenizer/train\_bpe.py}) with a target upper bound of $16{,}000$ merges \textbf{strictly on the training split} (both source passages and linearized target triples), preventing any vocabulary leakage from validation or test data. The trained tokenizer converges to $14{,}105$ subword tokens, including five reserved control symbols: \texttt{[PAD]=0}, \texttt{[UNK]=1}, \texttt{[BOS]=2}, \texttt{[EOS]=3}, and \texttt{[SEP]=4}. Byte-level fallback ensures zero out-of-vocabulary failures on rare proper nouns, diacritics, and numerical literals, while dynamic batch padding (\texttt{data/dataset.py}) truncates sequences to $L_{\max}=256$ tokens for efficient GPU utilization.
 
 \subsection{From-Scratch Encoder--Decoder Transformer}
 \todo{TODO (Hoang Lam Tung): Pure PyTorch implementation (no nn.Transformer); baseline 6 enc / 6 dec layers, d\_model = 512, 8 heads, d\_ff = 2048.}
@@ -281,13 +325,34 @@ Table~\ref{tab:llm_ablation_cost} reports the full-test evaluation (all 1,779 We
 \todo{TODO (Team): Optional acknowledgements.}
 
 \bibliographystyle{IEEEtran}
-\begin{thebibliography}{9}
+\begin{thebibliography}{15}
 
 \bibitem{vaswani2017attention}
 A.~Vaswani \emph{et~al.}, ``Attention is all you need,'' in \emph{Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)}, 2017, pp.~5998--6008.
 
 \bibitem{castro2020webnlg}
 T.~Castro~Ferreira \emph{et~al.}, ``The 2020 bilingual, bi-directional WebNLG+ shared task: Overview and evaluation results (WebNLG+ 2020),'' in \emph{Proc. 3rd Int. Workshop Natural Lang. Gener. Semantic Web (WebNLG+)}, 2020, pp.~55--76.
+
+\bibitem{devlin2019bert}
+J.~Devlin, M.-W.~Chang, K.~Lee, and K.~Toutanova, ``BERT: Pre-training of deep bidirectional transformers for language understanding,'' in \emph{Proc. Conf. North Amer. Chapter Assoc. Comput. Linguist. (NAACL-HLT)}, 2019, pp.~4171--4186.
+
+\bibitem{lewis2020bart}
+M.~Lewis \emph{et~al.}, ``BART: Denoising sequence-to-sequence pre-training for natural language generation, translation, and comprehension,'' in \emph{Proc. 58th Annu. Meeting Assoc. Comput. Linguist. (ACL)}, 2020, pp.~7871--7880.
+
+\bibitem{huguet2021rebel}
+P.-L.~Huguet~Cabot and R.~Navigli, ``REBEL: Relation extraction by end-to-end language generation,'' in \emph{Findings Assoc. Comput. Linguist.: EMNLP}, 2021, pp.~2370--2381.
+
+\bibitem{sennrich2016bpe}
+R.~Sennrich, B.~Haddow, and A.~Birch, ``Neural machine translation of rare words with subword units,'' in \emph{Proc. 54th Annu. Meeting Assoc. Comput. Linguist. (ACL)}, 2016, pp.~1715--1725.
+
+\bibitem{xiong2020preln}
+R.~Xiong \emph{et~al.}, ``On layer normalization in the transformer architecture,'' in \emph{Proc. 37th Int. Conf. Mach. Learn. (ICML)}, 2020, pp.~10524--10533.
+
+\bibitem{press2017tying}
+O.~Press and L.~Wolf, ``Using the output embedding to improve language models,'' in \emph{Proc. 15th Conf. Eur. Chapter Assoc. Comput. Linguist. (EACL)}, 2017, pp.~157--163.
+
+\bibitem{bengio2009curriculum}
+Y.~Bengio, J.~Louradour, R.~Collobert, and J.~Weston, ``Curriculum learning,'' in \emph{Proc. 26th Annu. Int. Conf. Mach. Learn. (ICML)}, 2009, pp.~41--48.
 
 \bibitem{hu2022lora}
 E.~J. Hu \emph{et~al.}, ``LoRA: Low-rank adaptation of large language models,'' in \emph{Proc. Int. Conf. Learn. Represent. (ICLR)}, 2022.
