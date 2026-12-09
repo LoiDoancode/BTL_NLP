@@ -173,7 +173,7 @@
 ### 📝 Tổng kết Tuần 4
 | Thành viên | Trạng thái | % Hoàn thành | Sản phẩm / Link Commit | Ghi chú / Vướng mắc |
 |------------|:----------:|:------------:|------------------------|---------------------|
-| Doãn Duy Lợi | ✅ | 100% | `docs/Report_NLP.{tex,pdf}`, `README.md`, `scripts/run_pipeline.py`, `scripts/build_slides_template.py`, `docs/slides/BTL_NLP_Slide_Template.pptx` | Hoàn tất Section I (Abstract), II (Introduction), III (Related Work), IV.A (Problem Formulation & Data Preprocessing) + compile PDF 7 trang, chuẩn hóa repo & `run_pipeline.py`, dựng khung 16 slide chuẩn mẫu UET-VNU cho cả nhóm |
+| Doãn Duy Lợi | ✅ | 100% | `docs/Report_NLP.{tex,pdf}`, `README.md`, `scripts/run_pipeline.py`, `scripts/build_slide_template.py`, `docs/slides/BTL_NLP_Slide_Template.pptx` | Hoàn tất Section I (Abstract), II (Introduction), III (Related Work), IV.A (Problem Formulation & Data Preprocessing) + compile PDF 7 trang, chuẩn hóa repo & `run_pipeline.py`, dựng khung 16 slide chuẩn mẫu UET-VNU cho cả nhóm |
 | Hoàng Lâm Tùng | ✅ | 100% | `scripts/ablation_scratch.py`, `outputs/checkpoints/scratch_ablation.json`, `scripts/plot_transformer_arch.py`, `docs/images/transformer_preln_architecture.{png,svg}`, `models/scratch/*` | Hoàn tất ablation 4 biến thể Pre-LN/Weight Tying, vẽ sơ đồ khối kiến trúc Pre-LN chuẩn IEEE và chuẩn hóa docstring/type hints toàn bộ `models/scratch/` |
 | Nguyễn Chí Phong | 🔄 | 50% | `docs/Report_NLP.tex`, `docs/Report_NLP.pdf` | Đã viết xong toàn bộ phần LaTeX Pretrained LLMs (`< 6B`), QLoRA, Loss Masking, CoT, 2 bảng số liệu/siêu tham số, chèn `llm_loss_curves.png` & compile PDF kiểm tra |
 | Bùi Thị Bích Phượng | ⬜ | 0% | | |

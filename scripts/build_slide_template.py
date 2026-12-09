@@ -260,21 +260,35 @@ def build_template() -> None:
         bar.fill.fore_color.rgb = UET_BLUE
         bar.line.fill.background()
 
-    # Logo placeholder circle + UET-VNU header
-    logo_ph = s1.shapes.add_shape(
-        MSO_SHAPE.OVAL, Inches(0.75), Inches(0.42), Inches(1.1), Inches(1.1)
+    # Clean UET-VNU circular emblem (matching sample Slide 1) + University header
+    outer_ring = s1.shapes.add_shape(
+        MSO_SHAPE.OVAL, Inches(0.75), Inches(0.42), Inches(1.12), Inches(1.12)
     )
-    logo_ph.fill.solid()
-    logo_ph.fill.fore_color.rgb = UET_LIGHT_BG
-    logo_ph.line.color.rgb = UET_BLUE
-    logo_ph.line.width = Pt(2)
-    lp = logo_ph.text_frame.paragraphs[0]
-    lp.text = "LOGO\nUET"
+    outer_ring.fill.solid()
+    outer_ring.fill.fore_color.rgb = UET_BLUE
+    outer_ring.line.fill.background()
+
+    inner_ring = s1.shapes.add_shape(
+        MSO_SHAPE.OVAL, Inches(0.83), Inches(0.50), Inches(0.96), Inches(0.96)
+    )
+    inner_ring.fill.solid()
+    inner_ring.fill.fore_color.rgb = WHITE
+    inner_ring.line.color.rgb = UET_BLUE
+    inner_ring.line.width = Pt(1.5)
+
+    core_badge = s1.shapes.add_shape(
+        MSO_SHAPE.OVAL, Inches(0.91), Inches(0.58), Inches(0.80), Inches(0.80)
+    )
+    core_badge.fill.solid()
+    core_badge.fill.fore_color.rgb = UET_BLUE
+    core_badge.line.fill.background()
+    lp = core_badge.text_frame.paragraphs[0]
+    lp.text = "UET\nVNU"
     lp.alignment = PP_ALIGN.CENTER
     lp.font.name = "Segoe UI"
     lp.font.size = Pt(11)
     lp.font.bold = True
-    lp.font.color.rgb = UET_BLUE
+    lp.font.color.rgb = WHITE
 
     uet_tb = s1.shapes.add_textbox(Inches(2.05), Inches(0.52), Inches(9.5), Inches(0.95))
     utf = uet_tb.text_frame
@@ -323,21 +337,22 @@ def build_template() -> None:
     sp.font.bold = True
     sp.font.color.rgb = TEXT_DARK
 
-    # Metadata card
+    # Metadata card (matching sample Slide 1 layout)
     add_blue_box(
         s1,
         0.75,
-        4.55,
+        4.48,
         11.8,
-        2.05,
-        "THÔNG TIN NHÓM THỰC HIỆN",
+        2.15,
+        "NHÓM THỰC HIỆN — BTL NLP (UET-VNU)",
         [
-            "•  Thành viên: Doãn Duy Lợi (24021549) · Hoàng Lâm Tùng (24021661) · Nguyễn Chí Phong (24020268) · Bùi Thị Bích Phượng (24021601)",
+            "•  Nhóm trưởng: Doãn Duy Lợi (24021549)",
+            "•  Thành viên: Hoàng Lâm Tùng (24021661), Nguyễn Chí Phong (24020268), Bùi Thị Bích Phượng (24021601)",
             "•  Dữ liệu chuẩn: WebNLG+ 2020 (GEM/web_nlg) — 35,426 train / 1,667 val / 1,779 test",
-            "•  Sản phẩm mã nguồn: github.com/LoiDoancode/BTL_NLP",
+            "•  Sản phẩm: github.com/LoiDoancode/BTL_NLP",
         ],
         heading_size=13,
-        body_size=13,
+        body_size=12.5,
     )
 
     date_tb = s1.shapes.add_textbox(Inches(0.75), Inches(6.82), Inches(11.8), Inches(0.35))
@@ -526,6 +541,20 @@ def build_template() -> None:
         heading_size=13,
         body_size=11.5,
     )
+
+    # Connector arrows between stages (matching Hình 1 in reference slides)
+    arrow_specs = [
+        (6.48, 2.42, 0.36, 0.20, MSO_SHAPE.DOWN_ARROW),
+        (4.15, 3.74, 0.34, 0.20, MSO_SHAPE.DOWN_ARROW),
+        (8.84, 3.74, 0.34, 0.20, MSO_SHAPE.DOWN_ARROW),
+        (4.15, 5.49, 0.34, 0.20, MSO_SHAPE.DOWN_ARROW),
+        (8.84, 5.49, 0.34, 0.20, MSO_SHAPE.DOWN_ARROW),
+    ]
+    for ax, ay, aw, ah, ashape in arrow_specs:
+        arr = s4.shapes.add_shape(ashape, Inches(ax), Inches(ay), Inches(aw), Inches(ah))
+        arr.fill.solid()
+        arr.fill.fore_color.rgb = UET_BLUE
+        arr.line.fill.background()
 
     # =========================================================================
     # SLIDE 5: CHƯƠNG 2 · Kiến trúc Transformer From-Scratch (Tùng)
