@@ -185,13 +185,35 @@ We use the official English split of WebNLG+ 2020 (\texttt{GEM/web\_nlg}) \cite{
 For the From-Scratch Transformer track, we train a dedicated Byte-Level Byte-Pair Encoding (BPE) tokenizer \cite{sennrich2016bpe} (\texttt{tokenizer/train\_bpe.py}) with a target upper bound of $16{,}000$ merges \textbf{strictly on the training split} (both source passages and linearized target triples), preventing any vocabulary leakage from validation or test data. The trained tokenizer converges to $14{,}105$ subword tokens, including five reserved control symbols: \texttt{[PAD]=0}, \texttt{[UNK]=1}, \texttt{[BOS]=2}, \texttt{[EOS]=3}, and \texttt{[SEP]=4}. Byte-level fallback ensures zero out-of-vocabulary failures on rare proper nouns, diacritics, and numerical literals, while dynamic batch padding (\texttt{data/dataset.py}) truncates sequences to $L_{\max}=256$ tokens for efficient GPU utilization.
 
 \subsection{From-Scratch Encoder--Decoder Transformer}
-\todo{TODO (Hoang Lam Tung): Pure PyTorch implementation (no nn.Transformer); baseline 6 enc / 6 dec layers, d\_model = 512, 8 heads, d\_ff = 2048.}
+
+To establish a controlled baseline that learns Text-to-Triples extraction strictly from WebNLG+ 2020 supervision without pretrained world knowledge, we implement a full Encoder--Decoder Transformer \cite{vaswani2017attention} entirely in native PyTorch (\texttt{models/scratch/}), without using high-level \texttt{torch.nn.Transformer} wrappers (enforced via CI AST checks). Following the canonical base configuration, both the encoder and decoder stack $N = 6$ layers with hidden dimension $d_{\text{model}} = 512$, $h = 8$ attention heads ($d_k = d_v = 64$), inner feed-forward dimension $d_{\text{ff}} = 2048$, and dropout $p = 0.1$. Figure~\ref{fig:transformer_preln} illustrates the complete Pre-LN architecture with Weight Tying.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{images/transformer_preln_architecture.png}
+  \caption{From-Scratch Pre-LN Encoder--Decoder Transformer with Weight Tying ($6\text{L}/6\text{L}, d_{\text{model}}=512, h=8$).}
+  \label{fig:transformer_preln}
+\end{figure}
 
 \subsubsection{Core Attention and Layer Architecture}
-\todo{TODO (Hoang Lam Tung): Scaled Dot-Product Attention, Multi-Head Attention, Positional Encoding, FFN, Padding Mask, Causal Mask, and parameter count.}
+Token indices in the source passage $x \in \mathbb{N}^{B \times L_s}$ and shifted target sequence $y \in \mathbb{N}^{B \times L_t}$ are mapped to dense embeddings scaled by $\sqrt{d_{\text{model}}}$, and summed with fixed sinusoidal positional encodings \cite{vaswani2017attention}:
+\begin{equation}
+  \mathrm{PE}_{(\text{pos}, 2i)} = \sin\!\left(\frac{\text{pos}}{10000^{2i/d_{\text{model}}}}\right), \quad
+  \mathrm{PE}_{(\text{pos}, 2i+1)} = \cos\!\left(\frac{\text{pos}}{10000^{2i/d_{\text{model}}}}\right).
+\end{equation}
+Each attention sub-layer computes Scaled Dot-Product Attention across $h = 8$ parallel heads:
+\begin{equation}
+  \mathrm{Attention}(Q, K, V) = \mathrm{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}} + M\right)V,
+\end{equation}
+where $M \in \{0, -\infty\}$ enforces two boolean masking contracts (\texttt{models/scratch/masks.py}): (i) a \textbf{Padding Mask} ($B \times 1 \times 1 \times L$) blocking \texttt{[PAD]} positions in encoder self-attention and decoder cross-attention; and (ii) a lower-triangular \textbf{Causal Mask} ($1 \times 1 \times L_t \times L_t$) combined with target padding in decoder self-attention to prevent attending to future tokens during Teacher Forcing. Each layer concludes with a position-wise Feed-Forward Network $\mathrm{FFN}(z) = \max(0, zW_1 + b_1)W_2 + b_2$.
 
 \subsubsection{Architectural and Training Enhancements}
-\todo{TODO (Hoang Lam Tung \& Doan Duy Loi): Pre-LayerNorm (Pre-LN), Weight Tying, Label Smoothing (eps = 0.1), Teacher Forcing, Curriculum Learning, Greedy \& Beam Search (B = 4).}
+Training a 6-layer Post-LN Transformer from random initialization on $35{,}426$ pairs is prone to gradient instability. We therefore integrate three architectural and optimization enhancements:
+\begin{enumerate}
+  \item \textbf{Pre-LayerNorm (Pre-LN)} \cite{xiong2020preln}: Layer Normalization is moved inside the residual branch, computing $z' = z + \mathrm{Dropout}(\mathrm{SubLayer}(\mathrm{LN}(z)))$ with a final $\mathrm{LN}$ after each stack. In our 6-layer ablation (\texttt{scripts/ablation\_scratch.py}), Pre-LN balances first-to-last encoder gradient norm ratio ($4.361$ vs.\ $8.911$ for Post-LN) and doubles 25-step synthetic convergence ($82.33\%$ vs.\ $40.29\%$ loss drop).
+  \item \textbf{Weight Tying} \cite{press2017tying}: Because source and target share the same BPE vocabulary, we tie the source embedding, target embedding, and bias-free output linear projection weights. This reduces trainable parameters from $68.06\text{M}$ to $52.11\text{M}$ ($-23.43\%$) at $V = 15{,}562$ (and from $65.82\text{M}$ to $51.36\text{M}$, $-21.96\%$, in the $V = 14{,}105$ Kaggle run).
+  \item \textbf{Training and Decoding Strategy}: We train with AdamW ($\beta_1=0.9, \beta_2=0.98$), Noam warmup ($4{,}000$ steps), Label Smoothing ($\epsilon = 0.1$), and 3-stage Curriculum Learning \cite{bengio2009curriculum} ($K=1 \rightarrow K \le 2 \rightarrow \text{full}$), and decode with Greedy Search and Beam Search ($B=4$, length penalty $\alpha=0.6$). Combined, these enhancements lower 20-epoch Kaggle validation loss from $1.4652$ to $1.3865$ ($-5.37\%$).
+\end{enumerate}
 
 \subsection{Parameter-Efficient Fine-Tuning of Pretrained LLMs (\texorpdfstring{$< 6$B}{< 6B})}
 
