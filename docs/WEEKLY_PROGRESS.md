@@ -138,7 +138,7 @@
 | Thành viên | Trạng thái | % Hoàn thành | Sản phẩm / Link Commit | Ghi chú / Vướng mắc |
 |------------|:----------:|:------------:|------------------------|---------------------|
 | Doãn Duy Lợi | ✅ | 100% | `scripts/plot_scratch_loss.py`, `scripts/reproduce_scratch.py`, `docs/images/scratch_loss_curves.png`, `outputs/predictions/scratch_beam_test.json` | Chốt kết quả Scratch 20-epoch (`val_loss`: `1.4652` → `1.3865`, `-5.37%`), xuất đủ `1,779` predictions tập test (Micro F1 `0.3092`), đồ thị Loss & script tái lập |
-| Hoàng Lâm Tùng | 🔄 | 50% | `docs/Report_NLP.tex` (Section IV.A), `docs/images/transformer_preln_architecture.{png,svg}` | Hoàn tất Section IV.A (công thức Attention/PE/Pre-LN, sơ đồ khối Pre-LN, số liệu Weight Tying & ablation); còn phần Slide để sau |
+| Hoàng Lâm Tùng | ✅ | 100% | `docs/Report_NLP.tex` (Section IV.A), `docs/slides/BTL_NLP_Slides.pptx` (Slide 5–6), `docs/images/transformer_preln_architecture.{png,svg}` | Hoàn tất Section IV.A (công thức Attention/PE/Pre-LN, sơ đồ khối Pre-LN, số liệu Weight Tying & ablation) và rà soát hoàn thiện Slide 5–6 kèm speaker notes |
 | Nguyễn Chí Phong | ✅ | 100% | `scripts/export_llm_test_predictions.py`, `scripts/plot_llm_loss.py`, `outputs/predictions/{qwen3_4b_cot,qwen3_4b_std,nemotron_4b_std}_test.json`, `outputs/checkpoints/llm_week3_report.json`, `docs/images/llm_loss_curves.png` | Xuất full `1,779` predictions tập test chuẩn schema bàn giao Phượng, đối chiếu `eval/*` chính thức (`Qwen3-4B_cot` F1 `0.5683`, `Nemotron-4B_std` F1 `0.5413`), xuất biểu đồ Loss & bảng phần cứng/siêu tham số |
 | Bùi Thị Bích Phượng | ⬜ | 0% | | |
 
@@ -155,7 +155,7 @@
 
 ### 2. Hoàng Lâm Tùng (`24021661`) — *Transformer From-Scratch Core*
 - [x] Viết **Section IV.A (Methodology — From-Scratch Transformer)** với công thức toán học & sơ đồ khối Pre-LN.
-- [ ] Thiết kế Slide phần Kiến trúc Transformer Scratch.
+- [x] Thiết kế Slide phần Kiến trúc Transformer Scratch.
 
 ### 3. Nguyễn Chí Phong (`24020268`) — *Pretrained LLMs Fine-tuning*
 - [x] Viết **Section IV.B & IV.C (Pretrained LLMs, QLoRA, Loss Masking & Prompting)** kèm bảng siêu tham số & chi phí GPU.
@@ -174,7 +174,7 @@
 | Thành viên | Trạng thái | % Hoàn thành | Sản phẩm / Link Commit | Ghi chú / Vướng mắc |
 |------------|:----------:|:------------:|------------------------|---------------------|
 | Doãn Duy Lợi | ✅ | 100% | `docs/Report_NLP.{tex,pdf}`, `README.md`, `scripts/run_pipeline.py`, `docs/slides/BTL_NLP_Slides.pptx` | Hoàn tất Section I–III, IV.A + compile PDF 7 trang, chuẩn hóa repo & `run_pipeline.py`, hoàn thành khung 16 slide chuẩn mẫu UET-VNU & nội dung phần Lợi (Slide 2–4, 11, 14) |
-| Hoàng Lâm Tùng | 🔄 | 50% | `docs/Report_NLP.tex` (Section IV.A), `docs/images/transformer_preln_architecture.{png,svg}` | Hoàn tất Section IV.A (công thức Attention/PE/Pre-LN, sơ đồ khối Pre-LN, số liệu Weight Tying & ablation); còn phần Slide để sau |
+| Hoàng Lâm Tùng | ✅ | 100% | `docs/Report_NLP.tex` (Section IV.A), `docs/slides/BTL_NLP_Slides.pptx` (Slide 5–6), `docs/images/transformer_preln_architecture.{png,svg}` | Hoàn tất Section IV.A (công thức Attention/PE/Pre-LN, sơ đồ khối Pre-LN, số liệu Weight Tying & ablation) và rà soát hoàn thiện Slide 5–6 kèm speaker notes |
 | Nguyễn Chí Phong | ✅ | 100% | `docs/Report_NLP.{tex,pdf}`, `docs/slides/BTL_NLP_Slides.pptx` | Hoàn tất Section IV.B–IV.C (Pretrained LLMs `< 6B`, QLoRA, Loss Masking, CoT, 2 bảng số liệu & `llm_loss_curves.png`) và hoàn thiện Slide phần LLMs (Slide 7–9, 11) |
 | Bùi Thị Bích Phượng | ⬜ | 0% | | |
 
