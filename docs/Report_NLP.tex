@@ -212,8 +212,27 @@ Training a 6-layer Post-LN Transformer from random initialization on $35{,}426$ 
 \begin{enumerate}
   \item \textbf{Pre-LayerNorm (Pre-LN)} \cite{xiong2020preln}: Layer Normalization is moved inside the residual branch, computing $z' = z + \mathrm{Dropout}(\mathrm{SubLayer}(\mathrm{LN}(z)))$ with a final $\mathrm{LN}$ after each stack. In our 6-layer ablation (\texttt{scripts/ablation\_scratch.py}), Pre-LN balances first-to-last encoder gradient norm ratio ($4.361$ vs.\ $8.911$ for Post-LN) and doubles 25-step synthetic convergence ($82.33\%$ vs.\ $40.29\%$ loss drop).
   \item \textbf{Weight Tying} \cite{press2017tying}: Because source and target share the same BPE vocabulary, we tie the source embedding, target embedding, and bias-free output linear projection weights. This reduces trainable parameters from $68.06\text{M}$ to $52.11\text{M}$ ($-23.43\%$) at $V = 15{,}562$ (and from $65.82\text{M}$ to $51.36\text{M}$, $-21.96\%$, in the $V = 14{,}105$ Kaggle run).
-  \item \textbf{Training and Decoding Strategy}: We train with AdamW ($\beta_1=0.9, \beta_2=0.98$), Noam warmup ($4{,}000$ steps), Label Smoothing ($\epsilon = 0.1$), and 3-stage Curriculum Learning \cite{bengio2009curriculum} ($K=1 \rightarrow K \le 2 \rightarrow \text{full}$), and decode with Greedy Search and Beam Search ($B=4$, length penalty $\alpha=0.6$). Combined, these enhancements lower 20-epoch Kaggle validation loss from $1.4652$ to $1.3865$ ($-5.37\%$).
+  \item \textbf{Training and Decoding Strategy}: We train with AdamW ($\beta_1=0.9, \beta_2=0.98$), Noam warmup ($4{,}000$ steps), Label Smoothing ($\epsilon = 0.1$), batch size $32$, max length $256$, seed $42$, and 3-stage Curriculum Learning \cite{bengio2009curriculum} ($K=1 \rightarrow K \le 2 \rightarrow \text{full}$) for $20$ epochs on a Kaggle Tesla T4 GPU, and decode with Greedy Search and Beam Search ($B=4$, length penalty $\alpha=0.6$). Combined, these enhancements lower validation loss from $1.4652$ to $1.3865$ ($-5.37\%$) and reduce training time by $42.7\%$ ($100.0\text{ m} \rightarrow 57.2\text{ m}$), as summarized in Table~\ref{tab:scratch_ablation}.
 \end{enumerate}
+
+\begin{table}[htbp]
+  \centering
+  \caption{From-Scratch Transformer Baseline vs.\ Improved Configuration and 20-Epoch Training Profile (Kaggle Tesla T4, $V=14{,}105$, $L_{\max}=256$, Batch Size $32$, Seed $42$).}
+  \label{tab:scratch_ablation}
+  \footnotesize
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{lcccccc}
+    \toprule
+    \textbf{Variant} & \textbf{Enhancements} & \textbf{Params} & \textbf{Final Train Loss} & \textbf{Best Val Loss} & \textbf{Train Time} & \textbf{6L Grad Ratio$^\dagger$} \\
+    \midrule
+    Baseline & Post-LN, Untied, Standard & 65.82M & 1.3675 & 1.4652 & 100.0 m & 8.911 \\
+    \textbf{Improved} & \textbf{Pre-LN, Weight Tying, 3-Stage Curriculum} & \textbf{51.36M ($-21.96\%$)} & \textbf{1.3246} & \textbf{1.3865 ($-5.37\%$)} & \textbf{57.2 m ($-42.7\%$)} & \textbf{4.006} \\
+    \bottomrule
+  \end{tabular}%
+  }
+  \\[2pt]
+  \raggedright\scriptsize $^\dagger$First-to-last encoder layer gradient norm ratio measured in our 6-layer synthetic ablation probe (\texttt{scripts/ablation\_scratch.py}); lower indicates more balanced gradient flow.
+\end{table}
 
 \subsection{Parameter-Efficient Fine-Tuning of Pretrained LLMs (\texorpdfstring{$< 6$B}{< 6B})}
 
@@ -310,7 +329,7 @@ Deduplicated triples after filtering are merged with \texttt{kg\_fusion/fusion.p
     Test split & $1{,}779$ passages / $5{,}639$ triples & 16 seen + 3 unseen categories \\
     Complexity strata & $369$ ($K=1$), $349$ ($K=2$), $1{,}061$ ($K\ge3$) & Error analysis by reference triple count \\
     Unseen categories & \texttt{MusicalWork}, \texttt{Film}, \texttt{Scientist} & $813$ test passages; $45.7\%$ of test \\
-    Hardware & NVIDIA RTX 4090, 24 GB VRAM & LLM fine-tuning and full-test inference \\
+    Hardware & RTX 4090 (24 GB) / Tesla T4 (16 GB) & LLM QLoRA SFT \& inference / Scratch 20-epoch training \\
     Reproducibility & Seeds $42$; one epoch for QLoRA SFT & 512 LLM tokens / 256 Scratch tokens \\
     \bottomrule
   \end{tabular}
@@ -330,7 +349,7 @@ Table~\ref{tab:llm_ablation_cost} is extended with the from-scratch Transformer 
 
 \begin{table}[htbp]
   \centering
-  \caption{Cross-Model Full-Triple Results on the WebNLG+ 2020 Test Split.}
+  \caption{Cross-Model Full-Triple Results on the WebNLG+ 2020 Test Split ($N = 1{,}779$; $966$ Seen, $813$ Unseen).}
   \label{tab:cross_model_results}
   \footnotesize
   \resizebox{\textwidth}{!}{%
@@ -338,15 +357,24 @@ Table~\ref{tab:llm_ablation_cost} is extended with the from-scratch Transformer 
     \toprule
     \textbf{Model} & \textbf{Micro P} & \textbf{Micro R} & \textbf{Micro F1} & \textbf{Macro F1} & \textbf{Exact} & \textbf{Unparseable} & \textbf{Seen / Unseen F1} \\
     \midrule
-    Scratch Transformer (Improved, Beam $B=4$) & --- & --- & 0.3092 & --- & 0.1237 & 0.34\% & 0.5239 / --- \\
-    Nemotron-4B SFT (Std, $r=64$) & 0.5322 & 0.5506 & 0.5413 & 0.5306 & 0.3142 & 0.00\% & --- \\
-    Qwen3-4B SFT (Std, $r=16$) & 0.5408 & 0.5684 & 0.5543 & 0.5563 & 0.3479 & 0.06\% & --- \\
-    Qwen3-4B SFT (Std, $r=64$) & 0.5478 & 0.5700 & 0.5587 & 0.5523 & \textbf{0.3558} & 0.00\% & --- \\
-    \textbf{Qwen3-4B SFT (CoT, $r=64$)} & \textbf{0.5633} & \textbf{0.5733} & \textbf{0.5683} & \textbf{0.5575} & 0.3485 & 0.06\% & --- \\
+    Scratch Transformer (Improved, Beam $B=4$) & 0.3188 & 0.3002 & 0.3092 & 0.2528 & 0.1237 & 0.34\% & 0.5239 / 0.0079 \\
+    Nemotron-4B SFT (Std, $r=64$) & 0.5322 & 0.5506 & 0.5413 & 0.5306 & 0.3142 & \textbf{0.00\%} & 0.7334 / 0.2732 \\
+    Qwen3-4B SFT (Std, $r=16$) & 0.5408 & 0.5684 & 0.5543 & 0.5563 & 0.3479 & 0.06\% & 0.7196 / \textbf{0.3211} \\
+    Qwen3-4B SFT (Std, $r=64$) & 0.5478 & 0.5700 & 0.5587 & 0.5523 & \textbf{0.3558} & \textbf{0.00\%} & 0.7302 / 0.3190 \\
+    \textbf{Qwen3-4B SFT (CoT, $r=64$)} & \textbf{0.5633} & \textbf{0.5733} & \textbf{0.5683} & \textbf{0.5575} & 0.3485 & 0.06\% & \textbf{0.7485} / 0.3167 \\
     \bottomrule
   \end{tabular}%
   }
 \end{table}
+
+Figure~\ref{fig:scratch_loss_curves} compares the 20-epoch training and validation loss curves of the from-scratch Transformer baseline and the improved Pre-LN + Weight-Tying + 3-stage Curriculum variant. During early epochs ($1$--$5$), curriculum training restricts batches to single-triple ($K=1$) passages, yielding higher full-validation loss temporarily before dropping sharply upon entering stages $2$ ($K \le 2$, epochs $6$--$10$) and $3$ (full corpus, epochs $11$--$20$), ultimately outperforming the baseline ($1.3865$ vs.\ $1.4652$ best validation loss) in $42.7\%$ less wall-clock time.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{images/scratch_loss_curves.png}
+  \caption{Training and validation loss curves over $20$ epochs on Kaggle Tesla T4 for the From-Scratch Transformer Baseline (Post-LN, untied) versus the Improved variant (Pre-LN, Weight Tying, and 3-stage Curriculum Learning).}
+  \label{fig:scratch_loss_curves}
+\end{figure}
 
 Table~\ref{tab:llm_ablation_cost} reports the full-test evaluation (all 1,779 WebNLG+ 2020 test passages across $19$ DBpedia categories, verified with the unified \texttt{eval/metrics.py} scorer) and RTX 4090 hardware profiles for our $< 6\text{B}$ LLM experiments, while Figure~\ref{fig:llm_loss_curves} plots the corresponding training and validation loss trajectories. Three empirical findings stand out: (i) \textbf{necessity of domain-aligned SFT}---off-the-shelf 3-shot prompting yields only $0.2706$ Micro F1 on Qwen3-4B and $0.0359$ on Nemotron-4B because unaligned models paraphrase predicates rather than emitting exact DBpedia ontology identifiers, whereas 1-epoch QLoRA SFT boosts Micro F1 to $0.5587$ ($+28.8\text{ pts}$) and $0.5413$ ($+50.5\text{ pts}$), respectively, with $0.00\%$ unparseable outputs; (ii) \textbf{adapter capacity}---increasing LoRA rank from $r=16$ to $r=64$ on Qwen3-4B lowers validation loss by $17.7\%$ ($0.0235 \rightarrow 0.0193$) and improves both Micro F1 ($0.5543 \rightarrow 0.5587$) and Exact-Set Accuracy ($0.3479 \rightarrow 0.3558$); and (iii) \textbf{Entity-First CoT}---explicitly listing grounded entities prior to triple generation achieves the lowest validation loss ($0.0130$) and highest overall Micro F1 ($0.5683$) and Macro F1 ($0.5575$), at a modest latency trade-off ($138.1\text{ ms}$ vs.\ $93.5\text{ ms/sample}$).
 
@@ -387,14 +415,40 @@ For the SportsTeam passage describing \texttt{Estádio Municipal Coaracy da Mata
 A separate Astronaut example contains the date \texttt{October 13, 1964} and occupation \texttt{fighter pilot}. The Scratch prediction substitutes unrelated entities and emits \texttt{AIDAstella}, \texttt{AmeriGas}, and \texttt{completionDate}, although it occasionally preserves the \texttt{occupation} relation. These triples are rejected by the entity filter because neither invented subject is grounded in the source passage. Conversely, the heuristic retains valid numeric entities across equivalent forms: \texttt{185 centimetres} and \texttt{185.0 (centimetres)} are recognized as the same quantity. This demonstrates that grounding is useful for fabricated names but cannot repair a numerically wrong value such as \texttt{1.5 (centimetres)} if the incorrect number is only a surface-level number in the source context.
 
 \paragraph{Fused graph.}
-The combined KG exported to \texttt{outputs/kg/combined.gexf} and \texttt{outputs/kg/combined.json} contains $909$ normalized nodes and $2{,}025$ deduplicated directed triples. The accompanying visualization \texttt{outputs/kg/combined.png} organizes nodes by entity variants and labels edges with the normalized predicate. Duplicates generated across passages or models are shown as a single edge with provenance and occurrence metadata, avoiding a visually inflated graph while preserving how frequently and by which model an assertion was produced.
+The combined KG exported to \texttt{outputs/kg/combined.gexf} and \texttt{outputs/kg/combined.json} contains $909$ normalized nodes and $2{,}025$ deduplicated directed triples. Figure~\ref{fig:combined_kg} visualizes the resulting fused graph (\texttt{outputs/kg/combined.png}), organizing nodes by entity variants and labeling edges with normalized predicates. Duplicates generated across passages or models are shown as a single edge with provenance and occurrence metadata, avoiding a visually inflated graph while preserving how frequently and by which model an assertion was produced.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{images/combined_kg.png}
+  \caption{Visualization of the consolidated multi-document Knowledge Graph ($909$ normalized nodes and $2{,}025$ deduplicated directed triples) produced by \texttt{kg\_fusion/fusion.py}.}
+  \label{fig:combined_kg}
+\end{figure}
 
 \section{Discussion and Error Analysis}
 
 \subsection{Performance by Triple Count (1, 2, \texorpdfstring{$\ge$}{>=} 3) and Domain}
-The Qwen3-4B CoT model is strongest on passages containing exactly two triples: Micro F1 reaches $0.6064$ and Exact-Set Accuracy $0.4699$. Performance decreases as the reference set grows: for $K\ge3$, Micro F1 remains $0.5727$ but Exact-Set Accuracy falls to $0.2667$, showing that the model often predicts many correct component triples while missing or adding at least one complete fact. Single-triple passages also remain difficult (F1 $0.4467$, Exact $0.4688$), particularly because missing or hallucinated arguments are penalized as entire triples.
+Table~\ref{tab:stratified_analysis} presents the stratified breakdown across reference triple counts ($K=1, 2, \ge 3$) and seen versus unseen DBpedia domains for all primary tracks. The Qwen3-4B CoT model is strongest on passages containing exactly two triples: Micro F1 reaches $0.6064$ and Exact-Set Accuracy $0.4699$. Performance decreases as the reference set grows: for $K\ge3$, Micro F1 remains $0.5727$ but Exact-Set Accuracy falls to $0.2667$, showing that the model often predicts many correct component triples while missing or adding at least one complete fact. Single-triple passages also remain difficult (F1 $0.4467$, Exact $0.4688$), particularly because missing or hallucinated arguments are penalized as entire triples and a large share of $K=1$ test instances belong to unseen categories.
 
-There is a substantial gap across domains. Seen categories such as \texttt{Company} ($0.9439$), \texttt{ComicsCharacter} ($0.9302$), \texttt{Astronaut} ($0.9088$), and \texttt{Building} ($0.8134$) are extracted reliably. The newly introduced domains expose much larger generalization difficulty: \texttt{MusicalWork} is only $0.0894$, \texttt{Film} $0.3477$, and \texttt{Scientist} $0.5612$. Thus, pretraining improves syntactic and world-knowledge priors, but exact DBpedia predicate selection and unseen entity schemas are still not solved. This is consistent with the low overall Scratch result of $0.3092$ F1.
+\begin{table}[htbp]
+  \centering
+  \caption{Stratified Test Performance (Micro F1 / Exact-Set Accuracy) by Triple Count and Seen vs.\ Unseen Domains.}
+  \label{tab:stratified_analysis}
+  \footnotesize
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{lcccccc}
+    \toprule
+    \textbf{Model} & \textbf{$K=1$ (F1 / Exact)} & \textbf{$K=2$ (F1 / Exact)} & \textbf{$K\ge3$ (F1 / Exact)} & \textbf{Seen (16)} & \textbf{Unseen (3)} & \textbf{MusicalWork / Film / Scientist} \\
+    \midrule
+    Scratch (Improved, Beam $B=4$) & 0.0354 / 0.0379 & 0.2676 / 0.2407 & 0.3411 / 0.1150 & 0.5239 & 0.0079 & 0.0036 / 0.0013 / 0.0199 \\
+    Nemotron-4B SFT (Std, $r=64$) & 0.4416 / 0.4634 & 0.5467 / 0.4040 & 0.5486 / 0.2328 & 0.7334 & 0.2732 & 0.0615 / 0.3121 / 0.4924 \\
+    Qwen3-4B SFT (Std, $r=64$) & \textbf{0.4671} / \textbf{0.4878} & 0.5800 / 0.4441 & 0.5627 / \textbf{0.2809} & 0.7302 & \textbf{0.3190} & \textbf{0.1288} / 0.3444 / 0.5251 \\
+    \textbf{Qwen3-4B SFT (CoT, $r=64$)} & 0.4467 / 0.4688 & \textbf{0.6064} / \textbf{0.4699} & \textbf{0.5727} / 0.2667 & \textbf{0.7485} & 0.3167 & 0.0894 / \textbf{0.3477} / \textbf{0.5612} \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
+
+There is a substantial gap across domains. Seen categories such as \texttt{Company} ($0.9439$), \texttt{ComicsCharacter} ($0.9302$), \texttt{Astronaut} ($0.9088$), and \texttt{Building} ($0.8134$) are extracted reliably by Qwen3-4B CoT, and even the from-scratch Transformer reaches $0.5239$ F1 on seen categories. However, on the three unseen domains (\texttt{MusicalWork}, \texttt{Film}, \texttt{Scientist}), the from-scratch Transformer collapses almost completely to $0.0079$ F1 because it lacks pretrained world knowledge and unseen predicate vocabulary. Pretrained QLoRA LLMs preserve substantially stronger zero-shot transfer ($0.2732$--$0.3190$ unseen F1), yet exact DBpedia predicate selection in \texttt{MusicalWork} ($0.0894$) and \texttt{Film} ($0.3477$) remains challenging compared to \texttt{Scientist} ($0.5612$).
 
 \subsection{Hallucination, Omission, and Formatting Errors}
 The entity filter is a precision-oriented safeguard. For the Qwen3-4B CoT predictions, it rejects $1{,}705$ of $5{,}739$ predicted triples ($29.71\%$): $493$ are reference triples and $1{,}212$ are non-reference triples. Consequently, Micro Precision rises from $0.5633$ to $0.6792$, while Micro Recall drops from $0.5733$ to $0.4859$ and Micro F1 changes only slightly from $0.5683$ to $0.5665$. Exact-Set Accuracy falls more noticeably from $0.3485$ to $0.2445$, because removal of a valid ground-truth entity triple changes some otherwise exact sets into omissions. The best interpretation is therefore to use filtering for downstream KG safety rather than automatically as an accuracy-maximizing evaluator transformation.
@@ -404,7 +458,7 @@ Three dominant error classes remain. \textbf{Entity hallucination} is severe in 
 \subsection{From-Scratch Transformer vs. Pretrained LLMs (< 6B)}
 The Scratch track obtains $0.3092$ Micro F1 and $0.1237$ Exact-Set Accuracy, with only $0.34\%$ unparseable output. By comparison, Nemotron-4B SFT reaches $0.5413$ F1 and Qwen3-4B SFT reaches $0.5683$ in the best CoT configuration. The F1 gains are $0.2321$ over Scratch for Nemotron and $0.2591$ for Qwen CoT. This demonstrates the decisive role of pretrained lexical, syntactic, and factual priors for exact ontology transfer under a small-data academic setting.
 
-The trade-off is hardware and deployment cost. The Scratch model contains $51.36$ million parameters, whereas QLoRA variants keep a quantized $4.02$--$4.51$ billion-parameter model resident while training only low-rank adapters. Qwen $r=64$ requires $18.28$ GB peak training VRAM and $93.5$ ms per sample at inference; CoT raises peak training VRAM to $13.45$ GB in the recorded run but increases inference latency to $138.1$ ms per sample. Nemotron is the fastest LLM baseline at $88.0$ ms. The Scratch model is cheaper to deploy after training but substantially weaker; the LLM variants provide stronger generalization at higher memory and latency cost.
+The trade-off is hardware and deployment cost. The Scratch model contains $51.36$ million parameters, whereas QLoRA variants keep a quantized $4.02$--$4.51$ billion-parameter model resident while training only low-rank adapters. Qwen $r=64$ requires $18.28$ GB peak training VRAM and $93.5$ ms per sample at inference; CoT lowers peak training VRAM to $13.45$ GB (by using a smaller micro-batch size of $8$ with $4$ gradient accumulation steps) while increasing inference latency to $138.1$ ms per sample due to longer entity-first outputs. Nemotron is the fastest LLM baseline at $88.0$ ms. The Scratch model is cheaper to deploy after training but substantially weaker; the LLM variants provide stronger generalization at higher memory and latency cost.
 
 \section{Conclusion}
 This project presented an end-to-end study of Text-to-Triples extraction on WebNLG+ 2020 using a from-scratch Transformer and two under-$6$B open-weight LLMs adapted with 4-bit QLoRA. A common parser and full-triple evaluator enabled a fair order-invariant comparison. The improved Scratch Transformer reached $0.3092$ Micro F1 and $0.1237$ Exact-Set Accuracy. In contrast, Nemotron-4B SFT reached $0.5413$ Micro F1, while Qwen3-4B with Entity-First CoT achieved the best result, $0.5683$ Micro F1 and $0.5575$ Macro F1. The primary advantage of the LLM track is generalization based on pretrained parametric knowledge, while the Scratch track still provides a computationally controlled and reproducible lower bound.
