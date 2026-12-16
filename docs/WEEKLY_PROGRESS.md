@@ -31,9 +31,9 @@
 | Tuần | Thời gian | Giai đoạn | Mục tiêu chính | Trạng thái chung | Tiến độ (%) |
 |:----:|-----------|-----------|----------------|:----------------:|:-----------:|
 | **Tuần 1** | `16/11` – `22/11` | Setup & From-Scratch | Tiền xử lý WebNLG+ 2020, BPE Tokenizer, dựng lõi Transformer Scratch & Baseline | ✅ Hoàn thành | 100% |
-| **Tuần 2** | `23/11` – `29/11` | SFT 2 LLMs & Cải tiến | Pipeline QLoRA (`Qwen3-4B`, `Llama-3.1-Nemotron-Nano-4B`), Pre-LN, Weight Tying, CoT Prompting | 🔄 Đang thực hiện | 75% |
-| **Tuần 3** | `30/11` – `06/12` | Đánh giá & KG Fusion | Đo Micro/Macro P/R/F1, Exact-Set, lọc ảo giác, hợp nhất KG, Error Analysis | 🔄 Đang thực hiện | 75% |
-| **Tuần 4** | `07/12` – `13/12` | Báo cáo & Thuyết trình | Hoàn thiện báo cáo IEEE 6 trang (EN), Slide bảo vệ, chuẩn hóa GitHub repo | 🔄 Đang thực hiện | 75% |
+| **Tuần 2** | `23/11` – `29/11` | SFT 2 LLMs & Cải tiến | Pipeline QLoRA (`Qwen3-4B`, `Llama-3.1-Nemotron-Nano-4B`), Pre-LN, Weight Tying, CoT Prompting | ✅ Hoàn thành | 100% |
+| **Tuần 3** | `30/11` – `06/12` | Đánh giá & KG Fusion | Đo Micro/Macro P/R/F1, Exact-Set, lọc ảo giác, hợp nhất KG, Error Analysis | ✅ Hoàn thành | 100% |
+| **Tuần 4** | `07/12` – `13/12` | Báo cáo & Thuyết trình | Hoàn thiện báo cáo IEEE 6 trang (EN), Slide bảo vệ, chuẩn hóa GitHub repo | 🔄 Đang thực hiện | 95% |
 
 ---
 
@@ -94,9 +94,9 @@
 - [x] Lưu lại các LoRA adapters tốt nhất & ghi nhận chi phí phần cứng (Peak VRAM, thời gian train).
 
 ### 4. Bùi Thị Bích Phượng (`24021601`) — *Evaluation & KG Fusion*
-- [ ] Xây dựng **Entity Hallucination Filter** (bộ lọc loại bỏ bộ ba chứa thực thể/quan hệ bịa đặt).
-- [ ] Thiết kế và cài đặt module **Knowledge Graph Fusion** (hợp nhất bộ ba từ nhiều câu, loại bỏ trùng lặp).
-- [ ] Chạy đánh giá sơ bộ trên checkpoint Tuần 1 & các kết quả đầu ra đầu tiên của Tuần 2.
+- [x] Xây dựng **Entity Hallucination Filter** (bộ lọc loại bỏ bộ ba chứa thực thể/quan hệ bịa đặt).
+- [x] Thiết kế và cài đặt module **Knowledge Graph Fusion** (hợp nhất bộ ba từ nhiều câu, loại bỏ trùng lặp).
+- [x] Chạy đánh giá sơ bộ trên checkpoint Tuần 1 & các kết quả đầu ra đầu tiên của Tuần 2.
 
 ### 📝 Tổng kết Tuần 2
 | Thành viên | Trạng thái | % Hoàn thành | Sản phẩm / Link Commit | Ghi chú / Vướng mắc |
@@ -104,7 +104,7 @@
 | Doãn Duy Lợi | ✅ | 100% | `decode.py`, `train_scratch.py`, `scripts/compare_scratch_runs.py`, `tests/test_decode_and_curriculum.py`, `outputs/checkpoints/scratch_comparison.json` | Đã hoàn thiện Greedy & Beam Search ($B=4$), Curriculum Learning 3 giai đoạn (1 → 1-2 → full), và chạy so sánh Baseline vs Improved (`val_loss` giảm `9.3493` → `8.8163`, `-5.70%`) |
 | Hoàng Lâm Tùng | ✅ | 100% | `models/scratch/*`, `tests/test_scratch_core.py` | Đã hoàn thiện Pre-LN, Weight Tying (giảm `23.86%` tham số ở cấu hình chuẩn `512/6L`), kiểm tra gradient flow 6-layer & hội tụ ổn định với Label Smoothing |
 | Nguyễn Chí Phong | ✅ | 100% | `scripts/sft_qlora.py`, `scripts/compare_llm_runs.py`, `outputs/checkpoints/llm_comparison.json` | Hoàn tất SFT QLoRA full `35,426` mẫu trên RTX 4090: `Qwen3-4B_cot` tốt nhất (`val_loss=0.01298`, Micro F1 `0.5683`, `13.45 GB` VRAM), `Qwen3-4B_std` (`0.5584`), `Qwen3-4B_r16` (`0.5536`), `Nemotron-4B_std` (`0.5411`) |
-| Bùi Thị Bích Phượng | ⬜ | 0% | | |
+| Bùi Thị Bích Phượng | ✅ | 100% | `eval/hallucination_filter.py`, `kg_fusion/fusion.py`, `tests/test_hallucination_and_prompts.py`, `tests/test_kg_fusion.py` (`b8ada17`) | Hoàn thiện Entity Hallucination Filter, KG Fusion, bộ unit test & chạy đánh giá sơ bộ |
 
 ---
 
@@ -128,11 +128,11 @@
 - [x] Tổng hợp bảng siêu tham số tối ưu của 2 mô hình để đưa vào Mục IV.B & IV.C.
 
 ### 4. Bùi Thị Bích Phượng (`24021601`) — *Evaluation & KG Fusion*
-- [ ] Hoàn thiện module **Knowledge Graph Fusion** (`kg_fusion/fusion.py`, chuyển tiếp từ Tuần 2) & tích hợp với `eval/hallucination_filter.py`.
-- [ ] Chạy đánh giá tổng hợp 3 mô hình (From-Scratch vs. `Qwen3-4B` vs. `Nemotron-4B`): Micro/Macro P, R, F1, Exact-Set.
-- [ ] Thống kê phân tầng theo số lượng bộ ba (`1`, `2`, `>= 3` triples) và theo domain/category.
-- [ ] Xuất đồ thị tri thức hoàn chỉnh sang định dạng `.gexf` / `.json` và tạo hình ảnh trực quan hóa KG.
-- [ ] Thực hiện **Error Analysis** định tính (hallucination, lỗi cú pháp parse, thiếu quan hệ).
+- [x] Hoàn thiện module **Knowledge Graph Fusion** (`kg_fusion/fusion.py`, chuyển tiếp từ Tuần 2) & tích hợp với `eval/hallucination_filter.py`.
+- [x] Chạy đánh giá tổng hợp 3 mô hình (From-Scratch vs. `Qwen3-4B` vs. `Nemotron-4B`): Micro/Macro P, R, F1, Exact-Set.
+- [x] Thống kê phân tầng theo số lượng bộ ba (`1`, `2`, `>= 3` triples) và theo domain/category.
+- [x] Xuất đồ thị tri thức hoàn chỉnh sang định dạng `.gexf` / `.json` và tạo hình ảnh trực quan hóa KG.
+- [x] Thực hiện **Error Analysis** định tính (hallucination, lỗi cú pháp parse, thiếu quan hệ).
 
 ### 📝 Tổng kết Tuần 3
 | Thành viên | Trạng thái | % Hoàn thành | Sản phẩm / Link Commit | Ghi chú / Vướng mắc |
@@ -140,7 +140,7 @@
 | Doãn Duy Lợi | ✅ | 100% | `scripts/plot_scratch_loss.py`, `scripts/reproduce_scratch.py`, `docs/images/scratch_loss_curves.png`, `outputs/predictions/scratch_beam_test.json` | Chốt kết quả Scratch 20-epoch (`val_loss`: `1.4652` → `1.3865`, `-5.37%`), xuất đủ `1,779` predictions tập test (Micro F1 `0.3092`), đồ thị Loss & script tái lập |
 | Hoàng Lâm Tùng | ✅ | 100% | `docs/Report_NLP.tex` (Section IV.A), `docs/slides/BTL_NLP_Slides.pptx` (Slide 5–6), `docs/images/transformer_preln_architecture.{png,svg}` | Hoàn tất Section IV.A (công thức Attention/PE/Pre-LN, sơ đồ khối Pre-LN, số liệu Weight Tying & ablation) và rà soát hoàn thiện Slide 5–6 kèm speaker notes |
 | Nguyễn Chí Phong | ✅ | 100% | `scripts/export_llm_test_predictions.py`, `scripts/plot_llm_loss.py`, `outputs/predictions/{qwen3_4b_cot,qwen3_4b_std,nemotron_4b_std}_test.json`, `outputs/checkpoints/llm_week3_report.json`, `docs/images/llm_loss_curves.png` | Xuất full `1,779` predictions tập test chuẩn schema bàn giao Phượng, đối chiếu `eval/*` chính thức (`Qwen3-4B_cot` F1 `0.5683`, `Nemotron-4B_std` F1 `0.5413`), xuất biểu đồ Loss & bảng phần cứng/siêu tham số |
-| Bùi Thị Bích Phượng | ⬜ | 0% | | |
+| Bùi Thị Bích Phượng | ✅ | 100% | `eval/error_analysis.py`, `kg_fusion/visualize.py`, `scripts/run_webnlg_analysis.py`, `outputs/evaluation/error_analysis.json`, `outputs/kg/combined.{gexf,json,png}` (`b8ada17`) | Hoàn tất đánh giá 3 mô hình, thống kê phân tầng 1/2/$\ge 3$ triples & Seen/Unseen, xuất KG hợp nhất (`909` nút, `2,025` bộ ba) & Error Analysis |
 
 ---
 
@@ -162,12 +162,12 @@
 - [x] Thiết kế Slide phần Fine-tuning Pretrained LLMs.
 
 ### 4. Bùi Thị Bích Phượng (`24021601`) — *Evaluation & KG Fusion*
-- [ ] Viết **Section V (Experiments & Results)**, **Section VI (Discussion & Error Analysis)**, **Section VII (Conclusion)**.
-- [ ] Thiết kế Slide phần Thực nghiệm, Phân tích lỗi & Demo KG.
+- [x] Viết **Section V (Experiments & Results)**, **Section VI (Discussion & Error Analysis)**, **Section VII (Conclusion)**.
+- [x] Thiết kế Slide phần Thực nghiệm, Phân tích lỗi & Demo KG.
 
 ### 🤝 Công việc chung cả nhóm (Tuần 4)
-- [ ] Rà soát chéo toàn bộ bài báo IEEE (format 2 cột, citation, hình ảnh, độ dài tối thiểu 6 trang).
-- [ ] Ghép và thống nhất giao diện Slide thuyết trình (`.pptx`).
+- [x] Rà soát chéo toàn bộ bài báo IEEE (format 2 cột, citation, hình ảnh, độ dài tối thiểu 6 trang).
+- [x] Ghép và thống nhất giao diện Slide thuyết trình (`.pptx`).
 - [ ] Tổng duyệt thuyết trình thử (dry-run) và kiểm tra demo.
 
 ### 📝 Tổng kết Tuần 4
@@ -176,7 +176,7 @@
 | Doãn Duy Lợi | ✅ | 100% | `docs/Report_NLP.{tex,pdf}`, `README.md`, `scripts/run_pipeline.py`, `docs/slides/BTL_NLP_Slides.pptx` | Hoàn tất Section I–III, IV.A + compile PDF 7 trang, chuẩn hóa repo & `run_pipeline.py`, hoàn thành khung 16 slide chuẩn mẫu UET-VNU & nội dung phần Lợi (Slide 2–4, 11, 14) |
 | Hoàng Lâm Tùng | ✅ | 100% | `docs/Report_NLP.tex` (Section IV.A), `docs/slides/BTL_NLP_Slides.pptx` (Slide 5–6), `docs/images/transformer_preln_architecture.{png,svg}` | Hoàn tất Section IV.A (công thức Attention/PE/Pre-LN, sơ đồ khối Pre-LN, số liệu Weight Tying & ablation) và rà soát hoàn thiện Slide 5–6 kèm speaker notes |
 | Nguyễn Chí Phong | ✅ | 100% | `docs/Report_NLP.{tex,pdf}`, `docs/slides/BTL_NLP_Slides.pptx` | Hoàn tất Section IV.B–IV.C (Pretrained LLMs `< 6B`, QLoRA, Loss Masking, CoT, 2 bảng số liệu & `llm_loss_curves.png`) và hoàn thiện Slide phần LLMs (Slide 7–9, 11) |
-| Bùi Thị Bích Phượng | ⬜ | 0% | | |
+| Bùi Thị Bích Phượng | ✅ | 100% | `docs/Report_NLP.{tex,pdf}` (`fd59600`, `5846061`), `docs/slides/BTL_NLP_Slides.pptx` | Hoàn tất Section V–VII (Experiments, Error Analysis, KG Fusion, Conclusion) và nội dung Slide 10–13, 15 |
 
 ---
 
@@ -185,3 +185,4 @@
 | Ngày | Nội dung trao đổi chính | Vướng mắc (Blockers) | Hướng xử lý / Người phụ trách |
 |------|--------------------------|----------------------|-------------------------------|
 | `15/11/2026` | Khởi tạo file theo dõi tiến độ tuần cho 4 thành viên | — | Cả nhóm cập nhật checklist sau mỗi mốc công việc |
+| `16/12/2026` | Rà soát hoàn thiện cuối cùng: xóa 9 hộp `NOTE SỬA SLIDE`, điền nội dung Demo (Slide 8) & Hạn chế (Slide 15), xóa bản `docs/report.pdf` thừa, đồng bộ tiến độ Tuần 2–4 | Còn bước tổng duyệt thuyết trình (dry-run) & merge nhánh `Loi` vào `main` | Cả nhóm chạy dry-run và merge chốt nhánh `main` trước buổi bảo vệ |
