@@ -15,9 +15,10 @@
 
 | Mô hình | Params | Micro P | Micro R | Micro F1 | Macro F1 | Exact-Set | Unparseable |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Transformer From-Scratch (Improved + Beam $B=4$)** | 51.4M | `0.3002` | `0.3188` | **`0.3092`** | `0.2528` | `0.1237` | `0.34%` (6/1,779) |
-| **Llama-3.1-Nemotron-Nano-4B (QLoRA SFT, $r=64$)** | 4.51B | `0.5322` | `0.5506` | **`0.5413`** | `0.5306` | `0.3142` | `0.00%` (0/1,779) |
-| **Qwen3-4B-Instruct-2507 (QLoRA SFT Std, $r=64$)** | 4.02B | `0.5478` | `0.5700` | **`0.5587`** | `0.5523` | `0.3558` | `0.00%` (0/1,779) |
+| **Transformer From-Scratch (Improved + Greedy)** | 51.4M | `0.2996` | `0.2953` | **`0.2974`** | `0.2466` | `0.1096` | `0.67%` (12/1,779) |
+| **Transformer From-Scratch (Improved + Beam $B=4$)** | 51.4M | `0.3188` | `0.3002` | **`0.3092`** | `0.2528` | `0.1237` | `0.34%` (6/1,779) |
+| **Llama-3.1-Nemotron-Nano-4B (QLoRA SFT, $r=64$)** | 4.51B | `0.5320` | `0.5506` | **`0.5411`** | `0.5306` | `0.3142` | `0.00%` (0/1,779) |
+| **Qwen3-4B-Instruct-2507 (QLoRA SFT Std, $r=64$)** | 4.02B | `0.5473` | `0.5700` | **`0.5584`** | `0.5522` | `0.3558` | `0.00%` (0/1,779) |
 | **Qwen3-4B-Instruct-2507 (QLoRA SFT CoT, $r=64$)** | 4.02B | `0.5633` | `0.5733` | **`0.5683`** | `0.5575` | `0.3485` | `0.06%` (1/1,779) |
 
 - **Cải tiến From-Scratch (Pre-LN + Weight Tying + Curriculum Learning):** giảm `21.96%` tham số (`65.82M → 51.36M`) và giảm `5.37%` validation loss (`1.4652 → 1.3865`); trên 16 domain đã học (`Seen`, $n=966$) đạt **Micro F1 = `0.5239`**.

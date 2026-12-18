@@ -108,7 +108,7 @@ def build_io_diagram(output_path: Path) -> None:
     ax.text(
         1.875,
         3.86,
-        "Văn bản tiếng Anh phi cấu trúc\n(Mẫu test_3 · Category: Athlete)",
+        "Văn bản tiếng Anh phi cấu trúc\n(Mẫu test_1 · Category: Astronaut)",
         ha="center",
         va="center",
         fontsize=8.6,
@@ -121,13 +121,13 @@ def build_io_diagram(output_path: Path) -> None:
     ax.text(
         1.875,
         2.72,
-        '"185 centimetre tall\nAleksandr Prudnikov\nplayed for the\nOtkrytiye Arena based\nFC Spartak, Moscow."',
+        '"Nie Haisheng,\nborn on October 13, 1964,\nworked as a fighter pilot."',
         ha="center",
         va="center",
-        fontsize=9.2,
+        fontsize=9.6,
         color="#0f172a",
         style="italic",
-        linespacing=1.38,
+        linespacing=1.45,
         zorder=4,
     )
 
@@ -135,12 +135,12 @@ def build_io_diagram(output_path: Path) -> None:
     ax.text(
         1.875,
         1.22,
-        "Thông tin ẩn trong câu:\n• Thực thể: Aleksandr Prudnikov,\n  FC Spartak Moscow, Otkrytiye Arena\n• Thuộc tính: height = 185.0 cm",
+        "Thông tin ẩn trong câu:\n• Thực thể: Nie Haisheng\n• Ngày sinh: 1964-10-13\n• Nghề nghiệp: Fighter pilot",
         ha="center",
         va="center",
-        fontsize=7.9,
+        fontsize=8.2,
         color="#334155",
-        linespacing=1.35,
+        linespacing=1.38,
     )
 
     # ==========================================================
@@ -220,20 +220,18 @@ def build_io_diagram(output_path: Path) -> None:
     )
     _box(ax, 7.18, 2.86, 5.96, 0.98, fc="#ffffff", ec="#6ee7b7", lw=1.3, radius=0.12, zorder=3)
     triples_text = (
-        "(Aleksandr Prudnikov | height | 185.0 (centimetres)) |\n"
-        "(FC Spartak Moscow | ground | Otkrytiye Arena) |\n"
-        "(Aleksandr Prudnikov | club | FC Spartak Moscow)"
+        "(Nie Haisheng | birthDate | 1964-10-13) |\n(Nie Haisheng | occupation | Fighter pilot)"
     )
     ax.text(
-        7.34,
+        7.42,
         3.35,
         triples_text,
         ha="left",
         va="center",
-        fontsize=8.2,
+        fontsize=9.2,
         family="monospace",
         color="#0f172a",
-        linespacing=1.42,
+        linespacing=1.55,
         zorder=4,
     )
 
@@ -250,106 +248,75 @@ def build_io_diagram(output_path: Path) -> None:
     )
     _box(ax, 7.18, 0.52, 5.96, 1.85, fc="#ffffff", ec="#6ee7b7", lw=1.3, radius=0.14, zorder=3)
 
-    # Các node trong mini KG
-    # Node 1: Aleksandr Prudnikov (trái)
-    _box(ax, 7.36, 1.24, 1.72, 0.54, fc="#dbeafe", ec="#2563eb", lw=1.5, radius=0.14, zorder=4)
+    # Các node trong mini KG (2 nhánh đơn giản, rõ ràng)
+    # Node trung tâm: Nie Haisheng (trái)
+    _box(ax, 7.48, 1.18, 1.85, 0.54, fc="#dbeafe", ec="#2563eb", lw=1.6, radius=0.14, zorder=4)
     ax.text(
-        8.22,
-        1.51,
-        "Aleksandr\nPrudnikov",
+        8.405,
+        1.45,
+        "Nie Haisheng",
         ha="center",
         va="center",
-        fontsize=8.1,
+        fontsize=9.2,
         fontweight="bold",
         color="#1e3a8a",
         zorder=5,
     )
 
-    # Node 2: 185.0 (centimetres) (trên phải)
-    _box(ax, 10.65, 1.72, 2.25, 0.44, fc="#fef3c7", ec="#d97706", lw=1.4, radius=0.14, zorder=4)
+    # Node 2: 1964-10-13 (trên phải)
+    _box(ax, 10.95, 1.66, 1.85, 0.48, fc="#fef3c7", ec="#d97706", lw=1.5, radius=0.14, zorder=4)
     ax.text(
-        11.775,
-        1.94,
-        "185.0 (centimetres)",
+        11.875,
+        1.90,
+        "1964-10-13",
         ha="center",
         va="center",
-        fontsize=8.0,
+        fontsize=8.8,
         fontweight="bold",
         color="#92400e",
         zorder=5,
     )
 
-    # Node 3: FC Spartak Moscow (dưới giữa)
-    _box(ax, 9.05, 0.72, 1.72, 0.46, fc="#dbeafe", ec="#2563eb", lw=1.5, radius=0.14, zorder=4)
+    # Node 3: Fighter pilot (dưới phải)
+    _box(ax, 10.95, 0.76, 1.85, 0.48, fc="#ede9fe", ec="#7c3aed", lw=1.5, radius=0.14, zorder=4)
     ax.text(
-        9.91,
-        0.95,
-        "FC Spartak Moscow",
+        11.875,
+        1.00,
+        "Fighter pilot",
         ha="center",
         va="center",
-        fontsize=8.0,
-        fontweight="bold",
-        color="#1e3a8a",
-        zorder=5,
-    )
-
-    # Node 4: Otkrytiye Arena (dưới phải)
-    _box(ax, 11.62, 0.72, 1.38, 0.46, fc="#ede9fe", ec="#7c3aed", lw=1.4, radius=0.14, zorder=4)
-    ax.text(
-        12.31,
-        0.95,
-        "Otkrytiye Arena",
-        ha="center",
-        va="center",
-        fontsize=7.9,
+        fontsize=8.8,
         fontweight="bold",
         color="#4c1d95",
         zorder=5,
     )
 
     # Cạnh & nhãn quan hệ
-    # Prudnikov -> 185.0 (height)
-    _arrow(ax, (9.12, 1.63), (10.60, 1.92), color="#b45309", lw=1.6)
+    _arrow(ax, (9.38, 1.56), (10.90, 1.88), color="#b45309", lw=1.8)
     ax.text(
-        9.82,
-        1.93,
-        "height",
+        10.12,
+        1.88,
+        "birthDate",
         ha="center",
         va="center",
-        fontsize=7.8,
+        fontsize=8.4,
         fontweight="bold",
         color="#b45309",
-        bbox=dict(boxstyle="round,pad=0.16", fc="#fffbeb", ec="none"),
+        bbox=dict(boxstyle="round,pad=0.18", fc="#fffbeb", ec="none"),
         zorder=6,
     )
 
-    # Prudnikov -> FC Spartak Moscow (club)
-    _arrow(ax, (8.60, 1.21), (9.02, 0.98), color="#1d4ed8", lw=1.6)
+    _arrow(ax, (9.38, 1.32), (10.90, 1.02), color="#6d28d9", lw=1.8)
     ax.text(
-        8.66,
-        0.94,
-        "club",
+        10.12,
+        1.00,
+        "occupation",
         ha="center",
         va="center",
-        fontsize=7.8,
-        fontweight="bold",
-        color="#1d4ed8",
-        bbox=dict(boxstyle="round,pad=0.16", fc="#eff6ff", ec="none"),
-        zorder=6,
-    )
-
-    # FC Spartak Moscow -> Otkrytiye Arena (ground)
-    _arrow(ax, (10.81, 0.95), (11.57, 0.95), color="#6d28d9", lw=1.6)
-    ax.text(
-        11.19,
-        1.18,
-        "ground",
-        ha="center",
-        va="center",
-        fontsize=7.8,
+        fontsize=8.4,
         fontweight="bold",
         color="#6d28d9",
-        bbox=dict(boxstyle="round,pad=0.16", fc="#f5f3ff", ec="none"),
+        bbox=dict(boxstyle="round,pad=0.18", fc="#f5f3ff", ec="none"),
         zorder=6,
     )
 

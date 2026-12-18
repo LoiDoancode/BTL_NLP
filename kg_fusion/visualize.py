@@ -81,46 +81,89 @@ def visualize_kg(
     if projected.number_of_nodes() == 0:
         raise ValueError("Selected graph subgraph is empty.")
 
-    positions = nx.spring_layout(
-        projected,
-        seed=42,
-        iterations=100,
-        k=1.8 / (projected.number_of_nodes() ** 0.5),
-    )
-    figure, axis = plt.subplots(figsize=(18, 12))
+    if projected.number_of_nodes() <= 2:
+        positions = nx.spring_layout(projected, seed=42, k=1.2)
+    else:
+        # Place highest-degree hub at the center and remaining nodes on two clean concentric rings
+        # so node labels never collide in publication figures.
+        import math
+
+        non_root = [n for n in projected.nodes if n != root]
+        inner = sorted(
+            [n for n in non_root if projected.degree(n) >= 3],
+            key=lambda n: (-projected.degree(n), str(n).casefold()),
+        )
+        outer = sorted(
+            [n for n in non_root if projected.degree(n) < 3],
+            key=lambda n: str(n).casefold(),
+        )
+        if not inner:
+            split_idx = max(1, len(non_root) // 3)
+            inner = non_root[:split_idx]
+            outer = non_root[split_idx:]
+
+        positions = {root: (0.0, 0.0)}
+        for idx, node in enumerate(inner):
+            angle = 2.0 * math.pi * idx / max(1, len(inner)) + math.pi / 6.0
+            positions[node] = (1.15 * math.cos(angle), 0.95 * math.sin(angle))
+        for idx, node in enumerate(outer):
+            angle = 2.0 * math.pi * idx / max(1, len(outer)) + 0.12
+            positions[node] = (2.25 * math.cos(angle), 1.65 * math.sin(angle))
+
+    figure, axis = plt.subplots(figsize=(11.5, 6.8), dpi=240)
     degrees = dict(projected.degree())
-    node_sizes = [max(180, min(1600, 180 + degrees[node] * 100)) for node in projected.nodes]
+    node_sizes = [max(450, min(2200, 420 + degrees[node] * 140)) for node in projected.nodes]
+    node_colors = [
+        "#1d4ed8" if node == root else ("#60a5fa" if degrees[node] >= 3 else "#bfdbfe")
+        for node in projected.nodes
+    ]
     nx.draw_networkx_nodes(
         projected,
         positions,
         node_size=node_sizes,
-        node_color="#8ecae6",
-        edgecolors="#145374",
-        linewidths=0.8,
+        node_color=node_colors,
+        edgecolors="#1e3a8a",
+        linewidths=1.2,
         ax=axis,
     )
     nx.draw_networkx_edges(
         projected,
         positions,
-        edge_color="#667085",
-        alpha=0.55,
+        edge_color="#64748b",
+        width=1.15,
+        alpha=0.65,
         arrows=True,
-        arrowsize=12,
-        connectionstyle="arc3,rad=0.06",
+        arrowsize=13,
+        min_source_margin=15,
+        min_target_margin=15,
+        connectionstyle="arc3,rad=0.07",
         ax=axis,
     )
-    node_labels = {node: str(data.get("label", node)) for node, data in projected.nodes(data=True)}
+
+    def _shorten(text: str, limit: int = 24) -> str:
+        return text if len(text) <= limit else text[: limit - 1] + "…"
+
+    node_labels = {
+        node: _shorten(str(data.get("label", node)), 24)
+        for node, data in projected.nodes(data=True)
+    }
+    label_positions = {
+        node: (x, y + (0.0 if node == root else (0.14 if y >= 0 else -0.14)))
+        for node, (x, y) in positions.items()
+    }
     nx.draw_networkx_labels(
         projected,
-        positions,
+        label_positions,
         labels=node_labels,
-        font_size=6,
+        font_size=8.6,
         font_weight="bold",
+        font_color="#0f172a",
+        bbox={"boxstyle": "round,pad=0.2", "fc": "#ffffff", "ec": "#cbd5e1", "alpha": 0.92},
         ax=axis,
     )
 
     edge_count = projected.number_of_edges()
-    if edge_count <= 12:
+    if edge_count <= 10:
         edge_label_pairs = list(projected.edges)
     else:
         edge_label_pairs = sorted(
@@ -130,36 +173,35 @@ def visualize_kg(
                 pair[0],
                 pair[1],
             ),
-        )[:12]
-    edge_labels = {
-        pair: (
-            projected.edges[pair]["label"][:36] + "..."
-            if len(projected.edges[pair]["label"]) > 36
-            else projected.edges[pair]["label"]
-        )
-        for pair in edge_label_pairs
-    }
+        )[:10]
+    edge_labels = {pair: _shorten(projected.edges[pair]["label"], 22) for pair in edge_label_pairs}
     if edge_labels:
         nx.draw_networkx_edge_labels(
             projected,
             positions,
             edge_labels=edge_labels,
-            font_size=5,
+            font_size=7.2,
+            font_color="#1e293b",
             rotate=False,
-            label_pos=0.55,
+            label_pos=0.58,
+            bbox={"boxstyle": "round,pad=0.12", "fc": "#f8fafc", "ec": "none", "alpha": 0.85},
             ax=axis,
         )
 
     axis.set_title(
-        f"Knowledge Graph: largest component {len(largest_component)} entities; "
-        f"showing {projected.number_of_nodes()}",
-        fontsize=14,
+        f"Fused Knowledge Graph Subgraph ({projected.number_of_nodes()} of {len(largest_component)} "
+        f"Largest-Component Entities; Full Graph: {graph.number_of_nodes():,} Nodes, "
+        f"{graph.number_of_edges():,} Triples)",
+        fontsize=11.5,
+        fontweight="bold",
+        pad=10,
     )
+    axis.margins(0.16)
     axis.axis("off")
     figure.tight_layout()
 
     image_path = Path(out_image)
     image_path.parent.mkdir(parents=True, exist_ok=True)
-    figure.savefig(image_path, dpi=180, bbox_inches="tight")
+    figure.savefig(image_path, dpi=240, bbox_inches="tight", facecolor="white")
     plt.close(figure)
     return image_path

@@ -1,133 +1,41 @@
-\documentclass[10pt, a4paper]{article}
+\documentclass[conference]{IEEEtran}
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage{stix}
-\usepackage{microtype}
-
-\usepackage[a4paper, top=0.95in, bottom=0.8in, left=0.8in, right=0.8in, headheight=18pt, headsep=12pt, footskip=12pt]{geometry}
-\usepackage{xcolor}
-\usepackage{fancyhdr}
-\usepackage{titlesec}
 \usepackage{cite}
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage{xcolor}
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
 
-% --- Bảng màu đơn sắc (chữ đen chuẩn báo cáo) ---
-\definecolor{ieeeheaderbg}{RGB}{235, 235, 235}
-
-% --- Cấu hình Header ---
-\pagestyle{fancy}
-\fancyhf{}
-\renewcommand{\headrulewidth}{0pt}
-\fancyhead[C]{%
-  \setlength{\fboxsep}{3pt}%
-  \colorbox{ieeeheaderbg}{%
-    \parbox{\dimexpr\textwidth-6pt\relax}{%
-      \footnotesize\color{black}%
-      NLP Course Project (UET-VNU)\hfill End-to-End Knowledge Graph Extraction on WebNLG+%
-    }%
-  }\\[-2pt]%
-  {\color{black!70}\rule{\textwidth}{0.6pt}}%
-}
-\fancyfoot[C]{\footnotesize\thepage}
-\fancypagestyle{plain}{%
-  \fancyhf{}%
-  \renewcommand{\headrulewidth}{0pt}%
-  \fancyhead[C]{%
-    \setlength{\fboxsep}{3pt}%
-    \colorbox{ieeeheaderbg}{%
-      \parbox{\dimexpr\textwidth-6pt\relax}{%
-        \footnotesize\color{black}%
-        NLP Course Project (UET-VNU)\hfill End-to-End Knowledge Graph Extraction on WebNLG+%
-      }%
-    }\\[-2pt]%
-    {\color{black!70}\rule{\textwidth}{0.6pt}}%
-  }%
-  \fancyfoot[C]{\footnotesize\thepage}%
-}
-
-% --- Định dạng Section / Subsection / Subsubsection theo cỡ chữ chuẩn cas-sc ---
-\titleformat{\section}
-  {\rmfamily\fontsize{12pt}{14pt}\bfseries}
-  {\thesection.}{0.5em}{}
-\titlespacing*{\section}{0pt}{12pt}{4pt}
-
-\titleformat{\subsection}
-  {\rmfamily\fontsize{11pt}{13pt}\bfseries}
-  {\thesubsection.}{0.5em}{}
-\titlespacing*{\subsection}{0pt}{10pt}{3pt}
-
-\titleformat{\subsubsection}
-  {\rmfamily\fontsize{10.5pt}{12pt}\bfseries\itshape}
-  {\thesubsubsection.}{0.5em}{}
-\titlespacing*{\subsubsection}{0pt}{8pt}{2pt}
-
-% --- Định nghĩa môi trường Abstract & Index Terms ---
-\renewenvironment{abstract}{%
-  \begin{list}{}{\leftmargin=0.45in \rightmargin=0.45in \listparindent=0pt \parsep=0pt}%
-  \item\relax\small\noindent\textbf{Abstract:}\hspace{0.4em}%
-}{%
-  \end{list}%
-}
-
-\newenvironment{IEEEkeywords}{%
-  \begin{list}{}{\leftmargin=0.45in \rightmargin=0.45in \listparindent=0pt \parsep=0pt}%
-  \item\relax\small\noindent\textbf{Index Terms:}\hspace{0.4em}%
-}{%
-  \end{list}%
-}
-
-\setlength{\parindent}{1.5em}
-\setlength{\parskip}{0pt plus 1pt}
-
-% Ghi chú người phụ trách (xóa lệnh này và các dòng \todo khi viết xong)
-\newcommand{\todo}[1]{\par\noindent\textit{[#1]}\par}
+% Allow clean line breaks in long URLs and monospace text
+\def\UrlBreaks{\do\/\do-\do_}
+\emergencystretch=1.5em
 
 \begin{document}
 
-% --- Khối Tiêu đề, Tác giả, Đơn vị, Đường kẻ ---
-\begin{center}
-  {\LARGE\bfseries
-    End-to-End Knowledge Graph Extraction from Unstructured Text:\\[3pt]
-    Comparative Study of From-Scratch Transformers and PEFT of Small LLMs on WebNLG+
-  }\\[14pt]
+\title{End-to-End Knowledge Graph Extraction from Unstructured Text: Comparative Study of From-Scratch Transformers and PEFT of Small LLMs on WebNLG+}
 
-  {\normalsize\bfseries
-    Doan Duy Loi, Hoang Lam Tung, Nguyen Chi Phong, and Bui Thi Bich Phuong
-  }\\[6pt]
+\author{
+  \IEEEauthorblockN{Doan Duy Loi, Hoang Lam Tung, Nguyen Chi Phong, and Bui Thi Bich Phuong}
+  \IEEEauthorblockA{University of Engineering and Technology, Vietnam National University, Hanoi, Vietnam\\
+  Natural Language Processing (NLP) Course Project --- Code: \url{https://github.com/LoiDoancode/BTL_NLP}}
+}
 
-  {\small\itshape
-    University of Engineering and Technology, Vietnam National University, Hanoi, Vietnam
-  }\\[8pt]
-
-  {\footnotesize\itshape
-    Natural Language Processing (NLP) Course Project --- UET-VNU\\
-    GitHub Repository: \url{https://github.com/LoiDoancode/BTL_NLP}
-  }
-\end{center}
-
-\vspace{6pt}
-\noindent\begin{list}{}{\leftmargin=0.45in \rightmargin=0.45in}
-  \item\relax\footnotesize
-  Team Members: Doan Duy Loi (24021549), Hoang Lam Tung (24021661), Nguyen Chi Phong (24020268), Bui Thi Bich Phuong (24021601). Dataset: WebNLG+ 2020 (\texttt{GEM/web\_nlg}).
-\end{list}
-\vspace{2pt}
-\noindent{\color{black!65}\rule{\textwidth}{0.8pt}}
-\vspace{6pt}
+\maketitle
 
 \begin{abstract}
-Constructing structured Knowledge Graphs (KGs) directly from unstructured natural language text---formulated as the \textit{Text-to-Triples} extraction task---is a core challenge in information extraction due to multi-relation sentences, overlapping entities, strict ontology schemas, and factual hallucination. In this paper, we present an end-to-end comparative study of two distinct neural paradigms on the WebNLG+ 2020 English benchmark ($35{,}426$ training, $1{,}667$ validation, and $1{,}779$ test passages spanning $19$ DBpedia categories, including $3$ unseen test domains). First, we implement an encoder--decoder Transformer strictly from scratch in pure PyTorch (6 encoder / 6 decoder layers, $d_{\text{model}}=512$, $8$ heads, $d_{\text{ff}}=2048$) paired with a custom Byte-Level BPE tokenizer ($14{,}105$ tokens) trained solely on the training split, and enhance it with Pre-LayerNorm, Weight Tying, Label Smoothing, 3-stage Curriculum Learning, and Beam Search ($B=4$). These refinements reduce parameter count by $21.96\%$ ($65.82\text{M} \rightarrow 51.36\text{M}$) and validation loss by $5.37\%$ ($1.4652 \rightarrow 1.3865$), achieving $0.3092$ full-triple Micro F1 ($0.5239$ on seen categories) and $0.1237$ Exact-Set Accuracy with only $0.34\%$ unparseable outputs. Second, we adapt two open-weight pretrained Large Language Models strictly under $6\text{B}$ parameters---\texttt{Qwen3-4B-Instruct-2507} ($4.02\text{B}$) and \texttt{Llama-3.1-Nemotron-Nano-4B-v1.1} ($4.51\text{B}$)---via 4-bit QLoRA Supervised Fine-Tuning with Target-Only Loss Masking, Canonical Subject-Order Sorting, and Entity-First Chain-of-Thought (CoT) prompting. Our best QLoRA model (\texttt{Qwen3-4B CoT}, $r=64$) reaches $0.5683$ Micro F1, $0.5575$ Macro F1, and $0.3485$ Exact-Set Accuracy ($+25.91$ F1 points over the from-scratch Transformer), demonstrating the decisive role of pretrained parametric priors for zero-shot generalization to unseen domains and entities. Finally, we integrate heuristic entity hallucination filtering and multi-document graph fusion to construct a consolidated Knowledge Graph ($909$ nodes, $2{,}025$ deduplicated triples). All code, configurations, and reproducibility scripts are publicly released.
+Constructing structured Knowledge Graphs (KGs) directly from unstructured natural language text---formulated as the \textit{Text-to-Triples} extraction task---is a core challenge in information extraction due to multi-relation sentences, overlapping entities, strict ontology schemas, and factual hallucination. In this paper, we present an end-to-end comparative study of two distinct neural paradigms on the WebNLG+ 2020 English benchmark ($35{,}426$ training, $1{,}667$ validation, and $1{,}779$ test passages spanning $19$ DBpedia categories, including $3$ unseen test domains). First, we implement an encoder--decoder Transformer strictly from scratch in pure PyTorch ($6$ encoder / $6$ decoder layers, $d_{\text{model}}=512$, $8$ heads, $d_{\text{ff}}=2048$) paired with a custom Byte-Level BPE tokenizer ($14{,}105$ tokens) trained solely on the training split, and enhance it with Pre-LayerNorm, Weight Tying, Label Smoothing, 3-stage Curriculum Learning, and Beam Search ($B=4$). These refinements reduce parameter count by $21.96\%$ ($65.82\text{M} \rightarrow 51.36\text{M}$) and validation loss by $5.37\%$ ($1.4652 \rightarrow 1.3865$), achieving $0.3092$ full-triple Micro F1 ($0.5239$ on seen categories; $+1.18$ F1 over Greedy decoding) and $0.1237$ Exact-Set Accuracy with only $0.34\%$ unparseable outputs. Second, we adapt two open-weight pretrained Large Language Models strictly under $6\text{B}$ parameters---\texttt{Qwen3-4B-Instruct-2507} ($4.02\text{B}$) and \texttt{Llama-3.1-Nemotron-Nano-4B-v1.1} ($4.51\text{B}$)---via 4-bit QLoRA Supervised Fine-Tuning with Target-Only Loss Masking, Canonical Subject-Order Sorting, and Entity-First Chain-of-Thought (CoT) prompting. Our best QLoRA model (\texttt{Qwen3-4B CoT}, $r=64$) reaches $0.5683$ Micro F1, $0.5575$ Macro F1, and $0.3485$ Exact-Set Accuracy ($+25.91$ F1 points over the from-scratch Transformer), demonstrating the decisive role of pretrained parametric priors for zero-shot generalization to unseen domains and entities. Finally, we integrate heuristic entity hallucination filtering and cross-document graph fusion to construct a consolidated Knowledge Graph ($909$ nodes, $2{,}025$ deduplicated triples).
 \end{abstract}
 
 \begin{IEEEkeywords}
 Knowledge Graph Construction, Text-to-Triples, Transformer, QLoRA, Small LLMs, WebNLG+.
 \end{IEEEkeywords}
-
-\vspace{6pt}
 
 \section{Introduction}
 
@@ -135,10 +43,10 @@ Knowledge Graphs (KGs) represent real-world facts as structured relational tripl
 
 End-to-end Text-to-Triples extraction poses four coupled difficulties that expose the limitations of naive sequence models:
 \begin{enumerate}
-  \item \textbf{Multi-triple and overlapping structures:} A single passage frequently encodes $3$ to $7$ interconnected facts where entities participate in multiple relations simultaneously (Single-Entity Overlap and Entity-Pair Overlap), requiring long-range coreference resolution.
+  \item \textbf{Multi-triple and overlapping structures:} A single passage frequently encodes $3$ to $7$ interconnected facts where entities participate in multiple relations simultaneously---Single-Entity Overlap (SEO) and Entity-Pair Overlap (EPO)---requiring long-range coreference resolution.
   \item \textbf{Strict schema adherence:} Under full-triple evaluation, a predicted triple is scored correct only if its subject, camelCase DBpedia predicate, and object match the ground truth simultaneously; minor lexical paraphrases or formatting errors incur full precision and recall penalties.
   \item \textbf{Unseen domain and entity generalization:} Real-world KGs continually encounter novel entity names and out-of-domain categories. In WebNLG+ 2020, $813$ of $1{,}779$ test passages ($45.7\%$) belong to three categories (\texttt{MusicalWork}, \texttt{Film}, \texttt{Scientist}) completely absent from training, testing whether a model truly abstracts relational syntax rather than memorizing training entities.
-  \item \textbf{Hallucination and cross-document fusion:} Autoregressive decoders may fabricate unsupported entities or emit duplicate/conflicting assertions across sentences, necessitating post-hoc grounding filters and graph-level deduplication.
+  \item \textbf{Hallucination and cross-document fusion:} Autoregressive decoders may fabricate unsupported entities or emit duplicate assertions across sentences, necessitating post-hoc grounding filters and graph-level deduplication.
 \end{enumerate}
 
 To systematically investigate how model capacity and pretraining affect these challenges under realistic academic compute budgets, we design and evaluate two parallel end-to-end tracks on the WebNLG+ 2020 benchmark \cite{castro2020webnlg}: (i) a \textbf{From-Scratch Encoder--Decoder Transformer} built entirely in native PyTorch without high-level \texttt{nn.Transformer} wrappers, serving as a controlled baseline for learning relational extraction purely from task supervision; and (ii) \textbf{Parameter-Efficient Fine-Tuning (QLoRA)} of two modern open-weight LLMs strictly below $6\text{B}$ parameters (\texttt{Qwen3-4B-Instruct-2507} \cite{qwen3} and \texttt{Llama-3.1-Nemotron-Nano-4B-v1.1} \cite{nemotron4b}).
@@ -146,9 +54,9 @@ To systematically investigate how model capacity and pretraining affect these ch
 Our principal contributions are summarized as follows:
 \begin{itemize}
   \item \textbf{Reproducible data and tokenization pipeline:} We construct a clean, leak-free WebNLG+ 2020 preprocessing pipeline with a unified triple linearization contract \texttt{(s | p | o)} and a custom Byte-Level BPE tokenizer ($14{,}105$ tokens) trained exclusively on the training split.
-  \item \textbf{Enhanced from-scratch Transformer:} Beyond implementing the canonical Vaswani et al.~\cite{vaswani2017attention} base architecture ($6\text{L}/6\text{L}, d_{\text{model}}=512, 8\text{ heads}, d_{\text{ff}}=2048$), we integrate Pre-LayerNorm \cite{xiong2020preln}, Weight Tying \cite{press2017tying}, 3-stage Curriculum Learning \cite{bengio2009curriculum}, and Beam Search ($B=4$), cutting parameters by $21.96\%$ and validation loss by $5.37\%$.
+  \item \textbf{Enhanced from-scratch Transformer:} Beyond implementing the canonical Vaswani et al.~\cite{vaswani2017attention} base architecture ($6\text{L}/6\text{L}, d_{\text{model}}=512, 8\text{ heads}, d_{\text{ff}}=2048$), we integrate Pre-LayerNorm \cite{xiong2020preln}, Weight Tying \cite{press2017tying}, 3-stage Curriculum Learning \cite{bengio2009curriculum}, and Greedy vs.\ Beam Search ($B=4$) decoding, cutting parameters by $21.96\%$ and validation loss by $5.37\%$.
   \item \textbf{Controlled $<6\text{B}$ LLM QLoRA study:} We benchmark two distinct $4\text{B}$-class families with Target-Only Loss Masking, Canonical Subject-Order Sorting, LoRA rank ablation ($r=16$ vs.\ $r=64$), and Entity-First CoT prompting on a single $24\text{ GB}$ GPU, pushing full-test Micro F1 to $0.5683$.
-  \item \textbf{Unified evaluation, error analysis, and KG fusion:} We evaluate all models on the exact same $1{,}779$ test passages across overall, triple-count, and seen/unseen domain strata, couple predictions with heuristic hallucination filtering, and merge extracted triples into a unified Knowledge Graph (\texttt{.gexf}/\texttt{.json}).
+  \item \textbf{Unified evaluation, error analysis, and KG fusion:} We evaluate all models on the exact same $1{,}779$ test passages across overall, triple-count, overlap-pattern (SEO/EPO), and seen/unseen domain strata, couple predictions with heuristic hallucination filtering, and merge extracted triples into a unified Knowledge Graph (\texttt{.gexf}/\texttt{.json}).
 \end{itemize}
 
 \section{Related Work}
@@ -160,227 +68,235 @@ Classical Knowledge Graph construction relied on multi-stage pipelines comprisin
 The Transformer architecture \cite{vaswani2017attention} replaced recurrent encoders with multi-head self-attention and cross-attention, enabling parallel sequence modeling and global context aggregation. However, training deep Post-LayerNorm (Post-LN) Transformers from random initialization on mid-sized datasets is notoriously sensitive to warmup schedules and gradient instability. Prior studies demonstrated that moving Layer Normalization inside the residual branch---Pre-LayerNorm (Pre-LN) \cite{xiong2020preln}---produces well-behaved gradients at initialization and accelerates convergence, while tying input embedding and output projection weights \cite{press2017tying} reduces overfitting and parameter overhead. Complementary training strategies such as Curriculum Learning \cite{bengio2009curriculum} further stabilize Seq2Seq optimization by presenting structurally simpler single-triple passages before complex multi-relation compositions.
 
 \subsection{Small Pretrained LLMs and Parameter-Efficient Fine-Tuning}
-Recent open-weight instruction-tuned LLMs in the $3\text{B}$--$5\text{B}$ range, such as Qwen3-4B \cite{qwen3} and Llama-3.1-Nemotron-Nano-4B \cite{nemotron4b}, distill extensive factual and syntactic priors into compact footprints suitable for single-GPU deployment. Adapting these models via Low-Rank Adaptation (LoRA) \cite{hu2022lora} freezes pretrained weights and optimizes low-rank update matrices, while QLoRA \cite{dettmers2023qlora} combines 4-bit NormalFloat (NF4) quantization with paged optimizers to cut fine-tuning memory by over $4\times$ without sacrificing downstream accuracy. In generative structured extraction, combining QLoRA with target-only loss masking and lightweight entity-first prompting has emerged as an effective alternative to full-model fine-tuning, bridging the gap between general-purpose LLMs and strict KG ontology schemas \cite{castro2020webnlg}.
+Recent open-weight instruction-tuned LLMs in the $3\text{B}$--$5\text{B}$ range, such as Qwen3-4B \cite{qwen3} and Llama-3.1-Nemotron-Nano-4B \cite{nemotron4b}, distill extensive factual and syntactic priors into compact footprints suitable for single-GPU deployment. Adapting these models via Low-Rank Adaptation (LoRA) \cite{hu2022lora} freezes pretrained weights and optimizes low-rank update matrices, while QLoRA \cite{dettmers2023qlora} combines 4-bit NormalFloat (NF4) quantization with paged optimizers to cut fine-tuning memory by over $4\times$ without sacrificing downstream accuracy. In generative structured extraction, combining QLoRA with target-only loss masking and lightweight entity-first prompting provides a memory-efficient bridge between general-purpose LLMs and strict KG ontology schemas \cite{castro2020webnlg}.
 
 \section{Methodology}
 
 \subsection{Problem Formulation and Data Preprocessing}
 
 \subsubsection{Task Definition and Interface Contract}
-Let $\mathcal{T}$ denote an unstructured English passage. The goal of Text-to-Triples extraction is to learn a mapping $f_\theta: \mathcal{T} \mapsto \mathcal{G}$, where $\mathcal{G} = \{(s_i, p_i, o_i)\}_{i=1}^{K}$ is a set of factual triples grounded in $\mathcal{T}$. Because both our from-scratch encoder--decoder model and our fine-tuned causal LLMs operate over token sequences, we establish a strict, model-agnostic linearization contract so that all models share the identical downstream parser (\texttt{eval/parser.py}) and evaluator (\texttt{eval/metrics.py}):
-\begin{quote}\footnotesize\ttfamily
-  (Subject1 | Predicate1 | Object1) | (Subject2 | Predicate2 | Object2)
+Let $\mathcal{T}$ denote an unstructured English passage. The goal of Text-to-Triples extraction is to learn a mapping $f_\theta: \mathcal{T} \mapsto \mathcal{G}$, where $\mathcal{G} = \{(s_i, p_i, o_i)\}_{i=1}^{K}$ is an unordered set of factual triples grounded in $\mathcal{T}$. Because both our from-scratch encoder--decoder model and our fine-tuned causal LLMs operate over token sequences, we enforce a strict, model-agnostic linearization contract so that all models share the identical parser (\texttt{eval/parser.py}) and evaluator (\texttt{eval/metrics.py}):
+\begin{quote}\footnotesize\ttfamily\raggedright
+(Subject1 | Predicate1 | Object1) | (Subject2 | Predicate2 | Object2)
 \end{quote}
-Individual triple slots are delimited by \texttt{ | } inside parentheses, and multiple triples are separated by \texttt{ | } (or newlines for LLM outputs). During evaluation, parsed triples are normalized (whitespace trimming, underscore-to-space normalization, case-insensitive matching) and deduplicated into an unordered set.
+Individual triple slots are delimited by \texttt{ | } inside parentheses, and multiple triples are separated by \texttt{ | } (or newlines for LLM outputs). During evaluation, parsed triples are normalized (whitespace trimming, underscore-to-space normalization, case-insensitive comparison) and deduplicated into an unordered set.
 
 \subsubsection{WebNLG+ 2020 Dataset Preprocessing}
-We use the official English split of WebNLG+ 2020 (\texttt{GEM/web\_nlg}) \cite{castro2020webnlg}, originally designed for bidirectional RDF-to-text and text-to-RDF benchmarking. Our preprocessing script (\texttt{data/prepare\_webnlg.py}) performs deterministic cleaning and flattening:
+We use the official English split of WebNLG+ 2020 (\texttt{GEM/web\_nlg}) \cite{castro2020webnlg}. Our preprocessing pipeline (\texttt{data/prepare\_webnlg.py}) performs deterministic cleaning and flattening:
 \begin{itemize}
-  \item \textbf{Record flattening:} Each WebNLG+ entry pairs a set of DBpedia RDF triples with one or more human-authored verbalizations (\texttt{lex}). Every valid verbalization is expanded into an independent $(\mathcal{T}, \mathcal{G})$ training or evaluation pair while preserving its original DBpedia \texttt{category} and triple count $K = |\mathcal{G}|$.
-  \item \textbf{String and entity normalization:} Raw underscores in DBpedia entity names (e.g., \texttt{New\_York\_City}) are normalized to spaces, outer quotation marks are stripped consistently, and empty or malformed records are discarded.
-  \item \textbf{Split statistics:} After preprocessing, the corpus comprises $35{,}426$ training pairs ($104{,}799$ triples across $16$ DBpedia categories), $1{,}667$ validation pairs ($4{,}841$ triples across the same $16$ seen categories), and $1{,}779$ test pairs ($5{,}639$ triples across $19$ categories: $966$ passages from the $16$ seen categories and $813$ passages from $3$ completely unseen categories---\texttt{MusicalWork}, \texttt{Film}, and \texttt{Scientist}). By complexity, the test split contains $369$ single-triple ($K=1$), $349$ two-triple ($K=2$), and $1{,}061$ multi-triple ($K \ge 3$) passages.
+  \item \textbf{Record flattening:} Each WebNLG+ entry pairs a DBpedia RDF triple set with one or more human-authored verbalizations (\texttt{lex}). Every valid verbalization is expanded into an independent $(\mathcal{T}, \mathcal{G})$ pair while preserving its DBpedia \texttt{category} and triple count $K = |\mathcal{G}|$.
+  \item \textbf{String normalization:} Underscores in DBpedia entity names (e.g., \texttt{New\_York\_City}) are converted to spaces, outer quotation marks are stripped consistently, and empty or malformed records are discarded.
+  \item \textbf{Split statistics:} The cleaned corpus contains $35{,}426$ training pairs ($104{,}799$ triples across $16$ DBpedia categories), $1{,}667$ validation pairs ($4{,}841$ triples across the same $16$ seen categories), and $1{,}779$ test pairs ($5{,}639$ triples across $19$ categories: $966$ seen passages and $813$ unseen passages from \texttt{MusicalWork}, \texttt{Film}, and \texttt{Scientist}). By complexity, the test set contains $369$ single-triple ($K=1$), $349$ two-triple ($K=2$), and $1{,}061$ multi-triple ($K \ge 3$) passages; by overlap structure, $369$ are non-overlapping (\textit{Normal}), $1{,}285$ exhibit Single-Entity Overlap (\textit{SEO}), and $125$ exhibit Entity-Pair Overlap (\textit{EPO}).
 \end{itemize}
 
 \subsubsection{Leak-Free Custom Byte-Level BPE Tokenizer}
-For the From-Scratch Transformer track, we train a dedicated Byte-Level Byte-Pair Encoding (BPE) tokenizer \cite{sennrich2016bpe} (\texttt{tokenizer/train\_bpe.py}) with a target upper bound of $16{,}000$ merges \textbf{strictly on the training split} (both source passages and linearized target triples), preventing any vocabulary leakage from validation or test data. The trained tokenizer converges to $14{,}105$ subword tokens, including five reserved control symbols: \texttt{[PAD]=0}, \texttt{[UNK]=1}, \texttt{[BOS]=2}, \texttt{[EOS]=3}, and \texttt{[SEP]=4}. Byte-level fallback ensures zero out-of-vocabulary failures on rare proper nouns, diacritics, and numerical literals, while dynamic batch padding (\texttt{data/dataset.py}) truncates sequences to $L_{\max}=256$ tokens for efficient GPU utilization.
+For the From-Scratch Transformer track, we train a dedicated Byte-Level Byte-Pair Encoding (BPE) tokenizer \cite{sennrich2016bpe} (\texttt{tokenizer/train\_bpe.py}) with a target upper bound of $16{,}000$ vocabulary items \textbf{strictly on the training split} (both source passages and linearized target triples), preventing any vocabulary leakage from validation or test data. The trained tokenizer converges to $V = 14{,}105$ subword tokens, including five control symbols: \texttt{[PAD]=0}, \texttt{[UNK]=1}, \texttt{[BOS]=2}, \texttt{[EOS]=3}, and \texttt{[SEP]=4}. Byte-level fallback eliminates out-of-vocabulary failures on rare proper nouns, diacritics, and numeric literals, while dynamic batch padding (\texttt{data/dataset.py}) caps sequences at $L_{\max}=256$ tokens.
 
 \subsection{From-Scratch Encoder--Decoder Transformer}
 
-To establish a controlled baseline that learns Text-to-Triples extraction strictly from WebNLG+ 2020 supervision without pretrained world knowledge, we implement a full Encoder--Decoder Transformer \cite{vaswani2017attention} entirely in native PyTorch (\texttt{models/scratch/}), without using high-level \texttt{torch.nn.Transformer} wrappers (enforced via CI AST checks). Following the canonical base configuration, both the encoder and decoder stack $N = 6$ layers with hidden dimension $d_{\text{model}} = 512$, $h = 8$ attention heads ($d_k = d_v = 64$), inner feed-forward dimension $d_{\text{ff}} = 2048$, and dropout $p = 0.1$. Figure~\ref{fig:transformer_preln} illustrates the complete Pre-LN architecture with Weight Tying.
+To establish a controlled baseline that learns Text-to-Triples extraction purely from WebNLG+ 2020 supervision without pretrained world knowledge, we implement a full Encoder--Decoder Transformer \cite{vaswani2017attention} entirely in native PyTorch (\texttt{models/scratch/}), without using high-level \texttt{torch.nn.Transformer} wrappers (verified via CI AST tests). Following the canonical base configuration, both encoder and decoder stack $N = 6$ layers with $d_{\text{model}} = 512$, $h = 8$ attention heads ($d_k = d_v = 64$), $d_{\text{ff}} = 2048$, and dropout $p = 0.1$. Fig.~\ref{fig:transformer_preln} illustrates the complete Pre-LN architecture with Weight Tying.
 
-\begin{figure}[htbp]
+\begin{figure*}[t]
   \centering
-  \includegraphics[width=\textwidth]{images/transformer_preln_architecture.png}
-  \caption{From-Scratch Pre-LN Encoder--Decoder Transformer with Weight Tying ($6\text{L}/6\text{L}, d_{\text{model}}=512, h=8$).}
+  \includegraphics[width=0.90\textwidth]{images/transformer_preln_architecture.png}
+  \caption{From-Scratch Pre-LN Encoder--Decoder Transformer with Weight Tying ($N=6$ encoder / $6$ decoder layers, $d_{\text{model}}=512$, $h=8$, $d_{\text{ff}}=2048$, $V=14{,}105$, $51.36\text{M}$ trainable parameters).}
   \label{fig:transformer_preln}
-\end{figure}
+\end{figure*}
 
 \subsubsection{Core Attention and Layer Architecture}
-Token indices in the source passage $x \in \mathbb{N}^{B \times L_s}$ and shifted target sequence $y \in \mathbb{N}^{B \times L_t}$ are mapped to dense embeddings scaled by $\sqrt{d_{\text{model}}}$, and summed with fixed sinusoidal positional encodings \cite{vaswani2017attention}:
-\begin{equation}
-  \mathrm{PE}_{(\text{pos}, 2i)} = \sin\!\left(\frac{\text{pos}}{10000^{2i/d_{\text{model}}}}\right), \quad
-  \mathrm{PE}_{(\text{pos}, 2i+1)} = \cos\!\left(\frac{\text{pos}}{10000^{2i/d_{\text{model}}}}\right).
-\end{equation}
+Token indices in the source passage $x \in \mathbb{N}^{B \times L_s}$ and shifted target sequence $y \in \mathbb{N}^{B \times L_t}$ are mapped to dense embeddings scaled by $\sqrt{d_{\text{model}}}$ and summed with fixed sinusoidal positional encodings \cite{vaswani2017attention}:
+\begin{align}
+  \mathrm{PE}_{(\text{pos}, 2i)} &= \sin\!\left(\frac{\text{pos}}{10000^{2i/d_{\text{model}}}}\right), \nonumber\\
+  \mathrm{PE}_{(\text{pos}, 2i+1)} &= \cos\!\left(\frac{\text{pos}}{10000^{2i/d_{\text{model}}}}\right).
+\end{align}
 Each attention sub-layer computes Scaled Dot-Product Attention across $h = 8$ parallel heads:
 \begin{equation}
   \mathrm{Attention}(Q, K, V) = \mathrm{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}} + M\right)V,
 \end{equation}
-where $M \in \{0, -\infty\}$ enforces two boolean masking contracts (\texttt{models/scratch/masks.py}): (i) a \textbf{Padding Mask} ($B \times 1 \times 1 \times L$) blocking \texttt{[PAD]} positions in encoder self-attention and decoder cross-attention; and (ii) a lower-triangular \textbf{Causal Mask} ($1 \times 1 \times L_t \times L_t$) combined with target padding in decoder self-attention to prevent attending to future tokens during Teacher Forcing. Each layer concludes with a position-wise Feed-Forward Network $\mathrm{FFN}(z) = \max(0, zW_1 + b_1)W_2 + b_2$.
+where $M \in \{0, -\infty\}$ enforces two boolean masking contracts (\texttt{models/scratch/masks.py}): (i) a \textbf{Padding Mask} ($B \times 1 \times 1 \times L$) blocking \texttt{[PAD]} positions in encoder self-attention and decoder cross-attention; and (ii) a lower-triangular \textbf{Causal Mask} ($1 \times 1 \times L_t \times L_t$) combined with target padding in decoder self-attention to prevent attending to future tokens during Teacher Forcing. Each layer ends with a position-wise Feed-Forward Network $\mathrm{FFN}(z) = \max(0, zW_1 + b_1)W_2 + b_2$.
 
 \subsubsection{Architectural and Training Enhancements}
-Training a 6-layer Post-LN Transformer from random initialization on $35{,}426$ pairs is prone to gradient instability. We therefore integrate three architectural and optimization enhancements:
+Training a 6-layer Post-LN Transformer from random initialization on $35{,}426$ pairs is prone to gradient instability. We integrate three targeted enhancements:
 \begin{enumerate}
-  \item \textbf{Pre-LayerNorm (Pre-LN)} \cite{xiong2020preln}: Layer Normalization is moved inside the residual branch, computing $z' = z + \mathrm{Dropout}(\mathrm{SubLayer}(\mathrm{LN}(z)))$ with a final $\mathrm{LN}$ after each stack. In our 6-layer ablation (\texttt{scripts/ablation\_scratch.py}), Pre-LN balances first-to-last encoder gradient norm ratio ($4.361$ vs.\ $8.911$ for Post-LN) and doubles 25-step synthetic convergence ($82.33\%$ vs.\ $40.29\%$ loss drop).
-  \item \textbf{Weight Tying} \cite{press2017tying}: Because source and target share the same BPE vocabulary, we tie the source embedding, target embedding, and bias-free output linear projection weights. This reduces trainable parameters from $68.06\text{M}$ to $52.11\text{M}$ ($-23.43\%$) at $V = 15{,}562$ (and from $65.82\text{M}$ to $51.36\text{M}$, $-21.96\%$, in the $V = 14{,}105$ Kaggle run).
-  \item \textbf{Training and Decoding Strategy}: We train with AdamW ($\beta_1=0.9, \beta_2=0.98$), Noam warmup ($4{,}000$ steps), Label Smoothing ($\epsilon = 0.1$), batch size $32$, max length $256$, seed $42$, and 3-stage Curriculum Learning \cite{bengio2009curriculum} ($K=1 \rightarrow K \le 2 \rightarrow \text{full}$) for $20$ epochs on a Kaggle Tesla T4 GPU, and decode with Greedy Search and Beam Search ($B=4$, length penalty $\alpha=0.6$). Combined, these enhancements lower validation loss from $1.4652$ to $1.3865$ ($-5.37\%$) and reduce training time by $42.7\%$ ($100.0\text{ m} \rightarrow 57.2\text{ m}$), as summarized in Table~\ref{tab:scratch_ablation}.
+  \item \textbf{Pre-LayerNorm (Pre-LN)} \cite{xiong2020preln}: Layer Normalization is placed inside the residual branch, computing $z' = z + \mathrm{Dropout}(\mathrm{SubLayer}(\mathrm{LN}(z)))$ with a final $\mathrm{LN}$ after each stack. In our 6-layer synthetic ablation probe (\texttt{scripts/ablation\_scratch.py}), Pre-LN improves the first-to-last encoder gradient norm ratio from $8.911$ (Post-LN) to $4.361$ ($4.006$ when combined with Weight Tying) and doubles 25-step convergence ($82.33\%$ vs.\ $40.29\%$ loss drop).
+  \item \textbf{Weight Tying} \cite{press2017tying}: Because source and target share the same BPE vocabulary ($V = 14{,}105$), we tie the source embedding, target embedding, and bias-free output linear projection matrix. This reduces trainable parameters from $65.82\text{M}$ to $51.36\text{M}$ ($-14.46\text{M}$, or $-21.96\%$) while regularizing rare entity embeddings.
+  \item \textbf{Curriculum Training and Decoding:} We train with AdamW ($\beta_1=0.9, \beta_2=0.98$), Noam warmup ($4{,}000$ steps), Label Smoothing ($\epsilon = 0.1$), batch size $32$, $L_{\max}=256$, seed $42$, and 3-stage Curriculum Learning \cite{bengio2009curriculum} ($K=1$ in epochs $1$--$5$, $K \le 2$ in epochs $6$--$10$, full corpus in epochs $11$--$20$) on a Kaggle Tesla T4 GPU. At inference, we compare Greedy Search against Beam Search ($B=4$, length penalty $\alpha=0.6$). Combined, these enhancements cut validation loss by $5.37\%$ ($1.4652 \rightarrow 1.3865$) and training time by $42.7\%$ ($100.0\text{ m} \rightarrow 57.2\text{ m}$), as shown in Table~\ref{tab:scratch_ablation}.
 \end{enumerate}
 
-\begin{table}[htbp]
+\begin{table}[t]
   \centering
-  \caption{From-Scratch Transformer Baseline vs.\ Improved Configuration and 20-Epoch Training Profile (Kaggle Tesla T4, $V=14{,}105$, $L_{\max}=256$, Batch Size $32$, Seed $42$).}
+  \caption{From-Scratch Transformer Baseline vs.\ Improved 20-Epoch Profile (Kaggle T4, $V=14{,}105$, $L_{\max}=256$, BS $=32$, Seed $42$).}
   \label{tab:scratch_ablation}
-  \footnotesize
-  \resizebox{\textwidth}{!}{%
-  \begin{tabular}{lcccccc}
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \resizebox{\columnwidth}{!}{%
+  \begin{tabular}{lccccc}
     \toprule
-    \textbf{Variant} & \textbf{Enhancements} & \textbf{Params} & \textbf{Final Train Loss} & \textbf{Best Val Loss} & \textbf{Train Time} & \textbf{6L Grad Ratio$^\dagger$} \\
+    \textbf{Variant} & \textbf{Params} & \textbf{Train Loss} & \textbf{Best Val} & \textbf{Time} & \textbf{Grad Ratio$^\dagger$} \\
     \midrule
-    Baseline & Post-LN, Untied, Standard & 65.82M & 1.3675 & 1.4652 & 100.0 m & 8.911 \\
-    \textbf{Improved} & \textbf{Pre-LN, Weight Tying, 3-Stage Curriculum} & \textbf{51.36M ($-21.96\%$)} & \textbf{1.3246} & \textbf{1.3865 ($-5.37\%$)} & \textbf{57.2 m ($-42.7\%$)} & \textbf{4.006} \\
+    Baseline (Post-LN, Untied) & 65.82M & 1.3675 & 1.4652 & 100.0 m & 8.911 \\
+    \textbf{Improved (Pre-LN+WT+Curr.)} & \textbf{51.36M} & \textbf{1.3246} & \textbf{1.3865} & \textbf{57.2 m} & \textbf{4.006} \\
+    \textit{Relative Change} & \textit{$-21.96\%$} & \textit{$-3.14\%$} & \textit{$-5.37\%$} & \textit{$-42.7\%$} & \textit{$-55.0\%$} \\
     \bottomrule
   \end{tabular}%
   }
   \\[2pt]
-  \raggedright\scriptsize $^\dagger$First-to-last encoder layer gradient norm ratio measured in our 6-layer synthetic ablation probe (\texttt{scripts/ablation\_scratch.py}); lower indicates more balanced gradient flow.
+  \raggedright\scriptsize $^\dagger$First-to-last encoder layer gradient norm ratio from 6-layer synthetic probe (\texttt{scripts/ablation\_scratch.py}); lower indicates more balanced gradient flow.
 \end{table}
 
 \subsection{Parameter-Efficient Fine-Tuning of Pretrained LLMs (\texorpdfstring{$< 6$B}{< 6B})}
 
-To contrast training an encoder--decoder model from random initialization against transferring rich parametric world knowledge, our second track adapts modern instruction-tuned causal language models strictly under the $6 \times 10^{9}$ parameter ceiling to the WebNLG+ text-to-triples task via Supervised Fine-Tuning (SFT) with Quantized Low-Rank Adaptation (QLoRA) \cite{dettmers2023qlora}. Given an input passage $\mathcal{T}$, the task is cast as conditional autoregressive generation over a chat-formatted prompt prefix $x = (x_1, \dots, x_{L_p})$ to produce a linearized target sequence $y = (y_1, \dots, y_{L_t})$ encoding the set of factual triples $\mathcal{G} = \{(s_i, p_i, o_i)\}_{i=1}^{K}$.
+To contrast random initialization against pretrained parametric world knowledge, our second track adapts two instruction-tuned causal LLMs strictly under the $6 \times 10^{9}$ parameter limit via Supervised Fine-Tuning (SFT) with 4-bit QLoRA \cite{dettmers2023qlora}. Given passage $\mathcal{T}$, extraction is cast as conditional autoregressive generation over a chat-formatted prompt $x = (x_1, \dots, x_{L_p})$ to produce target sequence $y = (y_1, \dots, y_{L_t})$ encoding $\mathcal{G}$.
 
-\subsubsection{Model Selection Criteria (\texorpdfstring{$< 6$B}{< 6B} Parameters)}
-
-Candidate models were screened against five engineering and scientific criteria: (i) \textbf{strict parameter compliance} ($|\Theta| < 6\text{B}$ unquantized parameters); (ii) \textbf{memory efficiency}, requiring a 4-bit NormalFloat (NF4) footprint below $8\text{ GB}$ at batch size $2$ and sequence length $512$ so the pipeline remains reproducible on commodity $16\text{ GB}$ T4 GPUs while scaling to larger micro-batches on our NVIDIA GeForce RTX 4090 ($24\text{ GB}$ VRAM); (iii) \textbf{structured instruction adherence} with minimal format violations; (iv) \textbf{cross-family diversity} to avoid single-vendor bias; and (v) \textbf{open-weight availability} on Hugging Face. Based on systematic hardware profiling (\texttt{models/llm\_under6b/model\_survey.py}), we selected two state-of-the-art $4\text{B}$-class models from distinct architectural families:
+\subsubsection{Model Selection Criteria and Tokenizers}
+Candidate models were screened against five criteria via hardware profiling (\texttt{models/llm\_under6b/model\_survey.py}): (i) strict parameter compliance ($|\Theta| < 6\text{B}$); (ii) 4-bit NF4 memory footprint under $8\text{ GB}$ at $B=2, L=512$ for $16\text{ GB}$ T4 reproducibility while scaling to an RTX 4090 ($24\text{ GB}$); (iii) structured instruction adherence; (iv) cross-family diversity; and (v) open-weight availability on Hugging Face. We selected:
 \begin{itemize}
-  \item \textbf{\texttt{Qwen/Qwen3-4B-Instruct-2507}} \cite{qwen3} (\texttt{Qwen3ForCausalLM}): $4.0225\text{B}$ base parameters ($4.1546\text{B}$ total with $r=64$ LoRA adapters). In 4-bit NF4 precision, base model loading requires $3.75\text{ GB}$ VRAM and a synthetic forward--backward probe ($B=2, L=512$) peaks at $6.39\text{ GB}$ VRAM.
-  \item \textbf{\texttt{nvidia/Llama-3.1-Nemotron-Nano-4B-v1.1}} \cite{nemotron4b} (\texttt{LlamaForCausalLM}): $4.5127\text{B}$ base parameters ($4.6344\text{B}$ total with $r=64$ LoRA adapters), distilled and pruned from Llama-3.1-8B-Instruct for high-accuracy structured extraction. Its 4-bit NF4 load footprint is $3.37\text{ GB}$ VRAM and the $B=2, L=512$ training probe peaks at $7.55\text{ GB}$ VRAM.
+  \item \textbf{\texttt{Qwen/Qwen3-4B-Instruct-2507}} \cite{qwen3} (\texttt{Qwen3ForCausalLM}): $4.0225\text{B}$ base parameters ($4.1546\text{B}$ with $r=64$ LoRA), paired with its native Byte-Level BPE tokenizer ($151{,}936$ tokens, ChatML \texttt{<|im\_start|>/<|im\_end|>} template). 4-bit NF4 load requires $3.75\text{ GB}$ VRAM and the $B=2, L=512$ probe peaks at $6.39\text{ GB}$.
+  \item \textbf{\texttt{nvidia/Llama-3.1-Nemotron-Nano-4B-v1.1}} \cite{nemotron4b} (\texttt{LlamaForCausalLM}): $4.5127\text{B}$ base parameters ($4.6344\text{B}$ with $r=64$ LoRA), distilled and pruned from Llama-3.1-8B-Instruct, using the Llama-3 Tiktoken BPE tokenizer ($128{,}256$ tokens, Llama-3 chat headers). Its 4-bit NF4 load footprint is $3.37\text{ GB}$ and the $B=2, L=512$ probe peaks at $7.55\text{ GB}$.
 \end{itemize}
 
 \subsubsection{QLoRA Setup and Target-Only Loss Masking}
-
-Full-parameter fine-tuning of a $4.5\text{B}$ model in 16-bit precision requires over $36\text{ GB}$ of GPU memory once gradients and AdamW states are materialized, and risks catastrophic forgetting of DBpedia lexical priors on mid-sized datasets. We therefore quantize all frozen pretrained linear weights $W_0 \in \mathbb{R}^{d_{\text{out}} \times d_{\text{in}}}$ to 4-bit NormalFloat (\texttt{nf4}) with double quantization and \texttt{bfloat16} dequantized compute \cite{dettmers2023qlora}, while injecting trainable low-rank adapters \cite{hu2022lora} into all seven self-attention and SwiGLU MLP projections ($\mathcal{M} = \{\texttt{q\_proj}, \texttt{k\_proj}, \texttt{v\_proj}, \texttt{o\_proj}, \texttt{gate\_proj}, \texttt{up\_proj}, \texttt{down\_proj}\}$):
+Full-parameter fine-tuning of a $4.5\text{B}$ model in 16-bit precision requires over $36\text{ GB}$ VRAM and risks catastrophic forgetting of DBpedia lexical priors. We quantize all frozen base linear weights $W_0 \in \mathbb{R}^{d_{\text{out}} \times d_{\text{in}}}$ to 4-bit NormalFloat (\texttt{nf4}) with double quantization and \texttt{bfloat16} compute \cite{dettmers2023qlora}, while injecting trainable low-rank adapters \cite{hu2022lora} into all seven attention and SwiGLU MLP projections ($\mathcal{M} = \{\texttt{q, k, v, o, gate, up, down}\}$):
 \begin{equation}
   h = W_0 x + \frac{\alpha}{r} B A x, \qquad A \in \mathbb{R}^{r \times d_{\text{in}}}, \quad B \in \mathbb{R}^{d_{\text{out}} \times r},
 \end{equation}
-where $A$ is Kaiming-initialized, $B$ is initialized to zero, and $r \ll \min(d_{\text{in}}, d_{\text{out}})$. Because mapping natural-language paraphrases onto hundreds of exact camelCase DBpedia predicates requires substantial adapter capacity, we scale the rank to $r = 64$ with $\alpha = 128$ and dropout $0.05$ ($132.12\text{M}$ trainable parameters or $3.18\%$ for Qwen3-4B; $121.63\text{M}$ or $2.62\%$ for Nemotron-4B), and additionally conduct a controlled ablation at $r = 16, \alpha = 32$ ($33.03\text{M}$ trainable parameters, $0.81\%$).
+with Kaiming-initialized $A$ and zero-initialized $B$. We configure $r = 64, \alpha = 128$, dropout $0.05$ ($132.12\text{M}$ trainable parameters or $3.18\%$ for Qwen3-4B; $121.63\text{M}$ or $2.62\%$ for Nemotron-4B), and perform a controlled rank ablation at $r = 16, \alpha = 32$ ($33.03\text{M}$ trainable parameters, $0.81\%$).
 
-Crucially, computing causal language modeling loss over system instructions and input passages dilutes gradient signal away from triple formatting and predicate selection. We enforce strict \textbf{Target-Only Loss Masking}: for each concatenated sequence $z = [x_{1:L_p}; y_{1:L_t}]$ truncated to $L_{\max} = 512$, label indices at all prompt positions ($1 \le i \le L_p$) and dynamic right-padding positions are set to $-100$ (ignored by PyTorch cross-entropy), optimizing solely over the assistant's completion tokens and end-of-turn marker:
+To avoid diluting gradients over system prompts and input passages, we apply strict \textbf{Target-Only Loss Masking}: for each sequence $z = [x_{1:L_p}; y_{1:L_t}]$ truncated to $L_{\max}=512$, labels at all prompt positions ($1 \le i \le L_p$) and padding positions are masked to $-100$, optimizing solely over assistant completion tokens:
 \begin{equation}
   \mathcal{L}_{\text{SFT}}(\theta_{\text{LoRA}}) = -\frac{1}{L_t} \sum_{t=1}^{L_t} \log P_{\theta}\!\left(y_t \,\middle|\, x_{1:L_p}, y_{<t}\right).
 \end{equation}
-Length-grouped dynamic batching (\texttt{group\_by\_length=True}) and activation gradient checkpointing are enabled alongside an 8-bit paged AdamW optimizer (\texttt{paged\_adamw\_8bit}) and cosine learning-rate schedule. Table~\ref{tab:llm_hyperparams} summarizes the complete SFT configuration.
+Length-grouped dynamic batching, gradient checkpointing, \texttt{paged\_adamw\_8bit}, and cosine scheduling are enabled across all runs (Table~\ref{tab:llm_hyperparams}).
 
-\begin{table}[htbp]
+\begin{table*}[t]
   \centering
-  \caption{Optimal QLoRA Fine-Tuning and Decoding Hyperparameters for Pretrained LLMs ($< 6$B).}
+  \caption{QLoRA Fine-Tuning and Inference Hyperparameters for Pretrained LLMs ($< 6$B) on RTX 4090 (24 GB).}
   \label{tab:llm_hyperparams}
   \footnotesize
-  \resizebox{\textwidth}{!}{%
   \begin{tabular}{lll}
     \toprule
     \textbf{Hyperparameter} & \textbf{Qwen3-4B-Instruct-2507} & \textbf{Llama-3.1-Nemotron-Nano-4B-v1.1} \\
     \midrule
     Architecture / Base Params & \texttt{Qwen3ForCausalLM} ($4.02\text{B}$) & \texttt{LlamaForCausalLM} ($4.51\text{B}$) \\
+    Tokenizer / Vocab Size & Native Byte-Level BPE ($151{,}936$, ChatML) & Tiktoken BPE ($128{,}256$, Llama-3 Chat) \\
     Quantization & 4-bit NF4 + Double Quant (\texttt{bf16}) & 4-bit NF4 + Double Quant (\texttt{bf16}) \\
     LoRA Rank ($r$) / Alpha ($\alpha$) / Dropout & $64$ (ablation: $16$) / $128$ ($32$) / $0.05$ & $64$ / $128$ / $0.05$ \\
-    Target Modules & \multicolumn{2}{l}{\texttt{q\_proj, k\_proj, v\_proj, o\_proj, gate\_proj, up\_proj, down\_proj}} \\
-    Trainable Params ($r=64$) & 132,120,576 ($3.18\%$) & 121,634,816 ($2.62\%$) \\
-    Optimizer \& Scheduler & \multicolumn{2}{l}{\texttt{paged\_adamw\_8bit} ($\text{lr}=2\times 10^{-4}$, weight decay $0.01$, cosine, warmup $5\%$)} \\
+    Target Modules & \multicolumn{2}{c}{\texttt{q\_proj, k\_proj, v\_proj, o\_proj, gate\_proj, up\_proj, down\_proj}} \\
+    Trainable Params ($r=64$) & $132{,}120{,}576$ ($3.18\%$) & $121{,}634{,}816$ ($2.62\%$) \\
+    Optimizer \& Scheduler & \multicolumn{2}{c}{\texttt{paged\_adamw\_8bit} ($\text{lr}=2\times 10^{-4}$, weight decay $0.01$, cosine, $5\%$ warmup)} \\
     Micro-Batch $\times$ Grad Accum (Eff.\ BS) & $16 \times 2 = 32$ (CoT: $8 \times 4 = 32$) & $16 \times 2 = 32$ \\
-    Epochs / Max Seq Length / Seed & $1$ (35,426 pairs) / $512$ / $42$ & $1$ (35,426 pairs) / $512$ / $42$ \\
-    Inference Decoding & Greedy ($B=64$, $L_{\text{new}}=160$ / $256$ CoT) & Greedy ($B=64$, $L_{\text{new}}=160$) \\
+    Epochs / Max Seq Length / Seed & $1$ ($35{,}426$ pairs) / $512$ / $42$ & $1$ ($35{,}426$ pairs) / $512$ / $42$ \\
+    Inference Decoding & Greedy (infer batch $=64$, $L_{\text{new}}=160$ / $256$ CoT) & Greedy (infer batch $=64$, $L_{\text{new}}=160$) \\
     \bottomrule
-  \end{tabular}%
-  }
-\end{table}
+  \end{tabular}
+\end{table*}
 
-\subsubsection{Triplet Sorting Normalization and Entity-First CoT Prompting}
-
-We introduce three inference- and data-centric refinements tailored to generative knowledge graph extraction:
+\subsubsection{Prompt Template, Triplet Sorting, and Entity-First CoT}
+Both LLM tracks use a standardized multi-turn chat template (\texttt{models/llm\_under6b/prompts.py}). In standard SFT, the system message instructs: \textit{``You are an expert Information Extraction system. Extract all factual relational triples from the input text strictly in the format \texttt{(Subject | Predicate | Object)}, one triple per line. Do not hallucinate or add any extra explanation.''} The user turn supplies \texttt{Text: "$\mathcal{T}$"}. On top of this base template, we introduce three task-specific refinements:
 \begin{enumerate}
-  \item \textbf{Reasoning-Mode Suppression:} Both Qwen3 and Nemotron-Nano support extended latent chain-of-thought blocks (\texttt{<think>...</think>}). In preliminary 3-shot probing without suppression, Nemotron consumed its entire generation budget deliberating rather than emitting triples ($25.5\%$ unparseable rate). We explicitly disable latent thinking in the chat template renderer (\texttt{enable\_thinking=False} for Qwen3; prepending \texttt{detailed thinking off} to the system message for Nemotron), reducing syntax failures to near zero.
-  \item \textbf{Subject-Order Canonical Triplet Sorting:} Although reference triple sets $\mathcal{G}$ are mathematically unordered, WebNLG+ \cite{castro2020webnlg} entries store triples in arbitrary order, causing standard SFT to penalize valid permutations. Prior to training, we sort $\mathcal{G}$ deterministically by the character offset $\operatorname{pos}(s_i, \mathcal{T})$ of each subject's first case-insensitive mention in passage $\mathcal{T}$ (breaking ties lexicographically by $(s_i, p_i, o_i)$), aligning autoregressive target generation with natural left-to-right reading order.
-  \item \textbf{Entity-First Chain-of-Thought (CoT) Prompting:} In complex multi-relation sentences ($\ge 3$ triples), direct generation occasionally omits secondary entities or conflates overlapping arguments. We formulate a compact, deterministic two-stage target format executed in a single forward generation pass:
-  \begin{quote}\footnotesize\ttfamily\raggedright
-    Entities: Est\'{a}dio Municipal Coaracy da Mata Fonseca; Arapiraca; Agremia\c{c}\~{a}o Sportiva Arapiraquense; ...\\
+  \item \textbf{Reasoning-Mode Suppression:} Both Qwen3 and Nemotron-Nano support latent \texttt{<think>...</think>} blocks. In preliminary 3-shot probing without suppression, Nemotron exhausted its token budget deliberating ($25.5\%$ unparseable). Explicitly disabling latent thinking (\texttt{enable\_thinking=False} for Qwen3; prepending \texttt{detailed thinking off} to Nemotron's system prompt) cuts syntax failures to near zero.
+  \item \textbf{Subject-Order Canonical Triplet Sorting:} Although reference sets $\mathcal{G}$ are unordered, WebNLG+ stores triples in arbitrary order, penalizing valid permutations under teacher-forced SFT. Prior to training, we sort $\mathcal{G}$ deterministically by the character offset $\operatorname{pos}(s_i, \mathcal{T})$ of each subject's first mention in $\mathcal{T}$ (breaking ties lexicographically), aligning autoregressive decoding with left-to-right reading order.
+  \item \textbf{Entity-First Chain-of-Thought (CoT) Prompting:} For complex multi-relation sentences ($K \ge 3$), direct generation occasionally omits secondary entities or conflates overlapping arguments. We adapt the system/user prompt to elicit a compact single-pass two-stage target:
+  \begin{quote}\scriptsize\ttfamily\raggedright
+    Entities: Nie Haisheng; 1964-10-13; Fighter pilot\\
     Triples:\\
-    (Est\'{a}dio Municipal Coaracy da Mata Fonseca | location | Arapiraca)\\
-    (Agremia\c{c}\~{a}o Sportiva Arapiraquense | ground | Est\'{a}dio Municipal Coaracy da Mata Fonseca)
+    (Nie Haisheng | birthDate | 1964-10-13)\\
+    (Nie Haisheng | occupation | Fighter pilot)
   \end{quote}
-  Explicitly enumerating grounded entities before emitting relational tuples acts as a lightweight structural scaffold while remaining $100\%$ compatible with downstream rule-based triplet extraction (which strips the \texttt{Entities:} header).
+  Enumerating grounded entities first provides a structural scaffold while remaining $100\%$ compatible with our downstream parser (which strips the \texttt{Entities:} header).
 \end{enumerate}
 
-\subsection{Post-Processing, Hallucination Filtering, and Knowledge Graph Fusion}
-\paragraph{Parsing and normalization.}
-Outputs from both tracks are passed through the unified parser in \texttt{eval/parser.py}. The parser removes chat-template markers and model-specific special tokens, extracts only balanced parenthesized candidates, validates that each candidate contains exactly three non-empty fields separated by \texttt{|}, and then converts the result into a list of $(s,p,o)$ tuples. A second normalization step is applied before scoring: underscores are replaced by spaces in subjects and objects, repeated whitespace is collapsed, and all fields are case-folded for comparison. Duplicate triples in each sample are removed before counting. This shared contract prevents a model from gaining an unfair advantage simply due to formatting or output order.
+\subsection{Post-Processing, Hallucination Filtering, and KG Fusion}
 
-\paragraph{Entity Hallucination Filtering.}
-After parsing, \texttt{eval/hallucination\_filter.py} verifies whether the subject and object of every predicted triple are grounded in the source passage. Matching is performed with Unicode normalization, case folding, underscore removal, and normalized punctuation. The filter also covers common date representations and numeric quantities with unit aliases, such as \texttt{185 centimetres}, \texttt{185 cm}, and \texttt{185.0 (centimetres)}. A triple is retained only when both entity arguments have a valid textual grounding; otherwise it is recorded as rejected and excluded from the candidate Knowledge Graph. This is a conservative surface-form heuristic rather than relation entailment verification: entities that are paraphrased or linked through indirect anaphora may be false negatives, and relation predicates are not semantically checked.
+\paragraph{Parsing and normalization}
+Outputs from both tracks pass through \texttt{eval/parser.py}, which strips chat-template markers and special tokens, extracts balanced parenthesized tuples containing exactly three non-empty \texttt{|}-separated fields, replaces underscores with spaces in subjects/objects, collapses whitespace, case-folds strings, and deduplicates triples per sample so evaluation is order- and format-invariant.
 
-\paragraph{Cross-Document Knowledge Graph Fusion.}
-Deduplicated triples after filtering are merged with \texttt{kg\_fusion/fusion.py}. Subject and object strings are normalized into node keys, while representative surface spellings are retained as node labels and variants. Identical normalized triples are merged across passages and models, and the source model set and occurrence count are stored on each edge. The resulting \texttt{MultiDiGraph} is exported in both GEXF format for Gephi-style visualization and machine-readable JSON format. In the combined graph, duplicate facts from multiple sentences or models are counted once, whereas provenance metadata still indicates which model(s) generated them.
+\paragraph{Entity Hallucination Filtering}
+Post-parsing, \texttt{eval/hallucination\_filter.py} verifies whether both subject and object of each predicted triple are textually grounded in the source passage using Unicode normalization, punctuation folding, common date-format matching, and unit-alias equivalence (e.g., \texttt{185 centimetres}, \texttt{185 cm}, and \texttt{185.0 (centimetres)}). Unverified triples are logged as rejected and excluded from the candidate KG. As a conservative surface-form heuristic rather than semantic entailment verification, paraphrased entities can cause false negatives, and predicates are not checked for entailment.
+
+\paragraph{Cross-Document Knowledge Graph Fusion}
+Filtered triples are merged via \texttt{kg\_fusion/fusion.py} into a directed \texttt{MultiDiGraph}. Normalized entity keys unify surface spelling variants while retaining canonical display labels. Identical normalized triples emitted across passages or models are collapsed into a single edge annotated with provenance (source model set) and occurrence counts, then exported to GEXF and JSON.
 
 \section{Experiments and Results}
 
 \subsection{Dataset Statistics and Experimental Setup}
-\textbf{Dataset statistics.} Table~\ref{tab:dataset_setup} summarizes the processed WebNLG+ 2020 English corpus and the common evaluation environment. The source and target are dynamically padded up to $512$ tokens for the LLM tracks and $256$ tokens for the from-scratch tokenizer; no validation or test text is used to train the custom BPE vocabulary. All reported test predictions cover the same $1{,}779$ reference passages.
+Table~\ref{tab:dataset_setup} summarizes the processed WebNLG+ 2020 English splits and hardware environment. Source and target sequences are dynamically padded up to $512$ tokens for LLMs and $256$ tokens for the from-scratch Transformer; no validation or test text touches the custom BPE tokenizer. Every reported test score is computed over the exact same $1{,}779$ test passages ($5{,}639$ reference triples).
 
-\begin{table}[htbp]
+\begin{table}[t]
   \centering
-  \caption{Data Split and Experimental Setup.}
+  \caption{WebNLG+ 2020 Splits and Experimental Environment.}
   \label{tab:dataset_setup}
-  \footnotesize
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \resizebox{\columnwidth}{!}{%
   \begin{tabular}{lll}
     \toprule
-    \textbf{Component} & \textbf{Configuration} & \textbf{Purpose / Result} \\
+    \textbf{Component} & \textbf{Configuration} & \textbf{Details} \\
     \midrule
-    Train split & $35{,}426$ passages / $104{,}799$ triples & 16 seen categories; SFT and Scratch training \\
-    Validation split & $1{,}667$ passages / $4{,}841$ triples & Model selection and convergence monitoring \\
-    Test split & $1{,}779$ passages / $5{,}639$ triples & 16 seen + 3 unseen categories \\
-    Complexity strata & $369$ ($K=1$), $349$ ($K=2$), $1{,}061$ ($K\ge3$) & Error analysis by reference triple count \\
-    Unseen categories & \texttt{MusicalWork}, \texttt{Film}, \texttt{Scientist} & $813$ test passages; $45.7\%$ of test \\
-    Hardware & RTX 4090 (24 GB) / Tesla T4 (16 GB) & LLM QLoRA SFT \& inference / Scratch 20-epoch training \\
-    Reproducibility & Seeds $42$; one epoch for QLoRA SFT & 512 LLM tokens / 256 Scratch tokens \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\subsection{Evaluation Metrics}
-\textbf{Full-triple Micro and Macro metrics.} For each sample, predicted and reference triples are converted to normalized unordered sets. True positives (TP), false positives (FP), and false negatives (FN) are then computed over complete $(s,p,o)$ tuples, not independent entity or relation labels. Thus, a subject or object mismatch invalidates the entire triple. Micro Precision, Recall, and F1 are pooled across all test triples:
-\begin{equation}
-  P_\mu=\frac{\sum TP}{\sum(TP+FP)},\quad
-  R_\mu=\frac{\sum TP}{\sum(TP+FN)},\quad
-  F1_\mu=\frac{2P_\mu R_\mu}{P_\mu+R_\mu}.
-\end{equation}
-Macro metrics first calculate per-sample Precision, Recall, and F1, then average them over all $N$ test samples, giving every passage equal weight independent of its number of triples. \textbf{Exact-Set Accuracy} is the fraction of passages for which the normalized predicted set exactly equals the normalized reference set. Finally, \textbf{Unparseable Rate} measures the fraction of outputs that contain no valid triple according to the unified parser. Predictions are deduplicated and order-invariant; therefore, only semantic agreement and output completeness affect the score.
-
-\subsection{Quantitative Comparison and Computational Cost}
-Table~\ref{tab:llm_ablation_cost} is extended with the from-scratch Transformer and interpreted as a controlled comparison of three extraction paradigms: a randomly initialized sequence model, a standard SFT-adapted LLM, and an entity-first CoT-adapted LLM. The Scratch result is Beam Search ($B=4$) with the improved Pre-LN, Weight-Tying, Curriculum-Learning checkpoint. The pretrained variants are evaluated with the identical parser and evaluator. In particular, the full-test comparison establishes whether gains arise from scale and pretraining or merely from differences in linearization and post-processing.
-
-\begin{table}[htbp]
-  \centering
-  \caption{Cross-Model Full-Triple Results on the WebNLG+ 2020 Test Split ($N = 1{,}779$; $966$ Seen, $813$ Unseen).}
-  \label{tab:cross_model_results}
-  \footnotesize
-  \resizebox{\textwidth}{!}{%
-  \begin{tabular}{lccccccc}
-    \toprule
-    \textbf{Model} & \textbf{Micro P} & \textbf{Micro R} & \textbf{Micro F1} & \textbf{Macro F1} & \textbf{Exact} & \textbf{Unparseable} & \textbf{Seen / Unseen F1} \\
-    \midrule
-    Scratch Transformer (Improved, Beam $B=4$) & 0.3188 & 0.3002 & 0.3092 & 0.2528 & 0.1237 & 0.34\% & 0.5239 / 0.0079 \\
-    Nemotron-4B SFT (Std, $r=64$) & 0.5322 & 0.5506 & 0.5413 & 0.5306 & 0.3142 & \textbf{0.00\%} & 0.7334 / 0.2732 \\
-    Qwen3-4B SFT (Std, $r=16$) & 0.5408 & 0.5684 & 0.5543 & 0.5563 & 0.3479 & 0.06\% & 0.7196 / \textbf{0.3211} \\
-    Qwen3-4B SFT (Std, $r=64$) & 0.5478 & 0.5700 & 0.5587 & 0.5523 & \textbf{0.3558} & \textbf{0.00\%} & 0.7302 / 0.3190 \\
-    \textbf{Qwen3-4B SFT (CoT, $r=64$)} & \textbf{0.5633} & \textbf{0.5733} & \textbf{0.5683} & \textbf{0.5575} & 0.3485 & 0.06\% & \textbf{0.7485} / 0.3167 \\
+    Train split & $35{,}426$ texts / $104{,}799$ triples & $16$ seen categories \\
+    Val split & $1{,}667$ texts / $4{,}841$ triples & $16$ seen categories \\
+    Test split & $1{,}779$ texts / $5{,}639$ triples & $16$ seen ($966$) + $3$ unseen ($813$) \\
+    Triple strata & $369$ ($K{=}1$), $349$ ($K{=}2$), $1{,}061$ ($K{\ge}3$) & Overlap: $369$ Norm., $1{,}285$ SEO, $125$ EPO \\
+    Unseen domains & \texttt{MusicalWork, Film, Scientist} & $45.7\%$ of test passages \\
+    Hardware & RTX 4090 (24 GB) / Tesla T4 (16 GB) & LLMs QLoRA / Scratch 20 epochs \\
+    Reproducibility & Seed $42$; $1$ epoch QLoRA SFT & $L_{\max}=512$ (LLM) / $256$ (Scratch) \\
     \bottomrule
   \end{tabular}%
   }
 \end{table}
 
-Figure~\ref{fig:scratch_loss_curves} compares the 20-epoch training and validation loss curves of the from-scratch Transformer baseline and the improved Pre-LN + Weight-Tying + 3-stage Curriculum variant. During early epochs ($1$--$5$), curriculum training restricts batches to single-triple ($K=1$) passages, yielding higher full-validation loss temporarily before dropping sharply upon entering stages $2$ ($K \le 2$, epochs $6$--$10$) and $3$ (full corpus, epochs $11$--$20$), ultimately outperforming the baseline ($1.3865$ vs.\ $1.4652$ best validation loss) in $42.7\%$ less wall-clock time.
+\subsection{Evaluation Metrics}
+For each passage, predicted and reference triples are converted to normalized unordered sets. True positives ($TP$), false positives ($FP$), and false negatives ($FN$) are computed at the \textbf{full-triple} $(s,p,o)$ level---any subject, predicate, or object mismatch invalidates the triple. Pooled \textbf{Micro} Precision, Recall, and F1 are defined as:
+\begin{align}
+  P_\mu &= \frac{\sum TP}{\sum(TP+FP)}, \quad
+  R_\mu = \frac{\sum TP}{\sum(TP+FN)}, \nonumber\\
+  F1_\mu &= \frac{2P_\mu R_\mu}{P_\mu+R_\mu}.
+\end{align}
+\textbf{Macro F1} averages per-passage F1 equally across all $N=1{,}779$ passages regardless of triple count. \textbf{Exact-Set Accuracy} measures the fraction of passages where the normalized predicted set equals the reference set exactly, and \textbf{Unparseable Rate} measures the fraction of outputs yielding zero valid triples under the unified parser.
 
-\begin{figure}[htbp]
+\subsection{Quantitative Comparison and Computational Cost}
+
+Table~\ref{tab:cross_model_results} compares all primary tracks on the full WebNLG+ 2020 test set ($N=1{,}779$) under the identical \texttt{eval/metrics.py} scorer. Within the From-Scratch track, replacing Greedy decoding with Beam Search ($B=4, \alpha=0.6$) improves Micro F1 from $0.2974$ to $0.3092$ ($+1.18$ pts), raises Exact-Set Accuracy from $0.1096$ to $0.1237$, and halves the unparseable rate ($0.67\% \rightarrow 0.34\%$), at the cost of slower decoding ($680.7\text{ ms}$ vs.\ $95.3\text{ ms/sample}$ on Tesla T4). On the $16$ seen categories, the improved From-Scratch Transformer achieves a respectable $0.5239$ Micro F1, validating our native PyTorch implementation.
+
+\begin{table*}[t]
   \centering
-  \includegraphics[width=0.95\textwidth]{images/scratch_loss_curves.png}
-  \caption{Training and validation loss curves over $20$ epochs on Kaggle Tesla T4 for the From-Scratch Transformer Baseline (Post-LN, untied) versus the Improved variant (Pre-LN, Weight Tying, and 3-stage Curriculum Learning).}
+  \caption{Cross-Model Full-Triple Results on the WebNLG+ 2020 Test Split ($N = 1{,}779$; $966$ Seen, $813$ Unseen).}
+  \label{tab:cross_model_results}
+  \footnotesize
+  \begin{tabular}{lccccccc}
+    \toprule
+    \textbf{Model} & \textbf{Micro P} & \textbf{Micro R} & \textbf{Micro F1} & \textbf{Macro F1} & \textbf{Exact-Set} & \textbf{Unparseable} & \textbf{Seen / Unseen F1} \\
+    \midrule
+    Scratch Transformer (Improved, Greedy) & 0.2996 & 0.2953 & 0.2974 & 0.2466 & 0.1096 & 0.67\% & 0.5080 / 0.0081 \\
+    Scratch Transformer (Improved, Beam $B=4$) & 0.3188 & 0.3002 & 0.3092 & 0.2528 & 0.1237 & 0.34\% & 0.5239 / 0.0079 \\
+    \midrule
+    Nemotron-4B SFT (Std, $r=64$) & 0.5320 & 0.5506 & 0.5411 & 0.5306 & 0.3142 & \textbf{0.00\%} & 0.7334 / 0.2732 \\
+    Qwen3-4B SFT (Std, $r=16$) & 0.5397 & 0.5684 & 0.5536 & 0.5562 & 0.3479 & \textbf{0.00\%} & 0.7196 / \textbf{0.3211} \\
+    Qwen3-4B SFT (Std, $r=64$) & 0.5473 & 0.5700 & 0.5584 & 0.5522 & \textbf{0.3558} & \textbf{0.00\%} & 0.7302 / 0.3190 \\
+    \textbf{Qwen3-4B SFT (CoT, $r=64$)} & \textbf{0.5633} & \textbf{0.5733} & \textbf{0.5683} & \textbf{0.5575} & 0.3485 & 0.06\% & \textbf{0.7485} / 0.3167 \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+Fig.~\ref{fig:scratch_loss_curves} plots the 20-epoch training and validation loss trajectories of the From-Scratch Baseline versus Improved variant. During epochs $1$--$5$, Stage 1 curriculum restricts training batches to $K=1$ passages, temporarily elevating full-validation loss before dropping sharply upon entering Stage 2 ($K \le 2$, epochs $6$--$10$) and Stage 3 (full corpus, epochs $11$--$20$), reaching a lower best validation loss ($1.3865$ vs.\ $1.4652$) in $42.7\%$ less wall-clock time.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{images/scratch_loss_curves.png}
+  \caption{Training and validation cross-entropy loss over $20$ epochs on Kaggle Tesla T4 for the From-Scratch Baseline (Post-LN, untied) versus the Improved model (Pre-LN, Weight Tying, and 3-stage Curriculum Learning).}
   \label{fig:scratch_loss_curves}
-\end{figure}
+\end{figure*}
 
-Table~\ref{tab:llm_ablation_cost} reports the full-test evaluation (all 1,779 WebNLG+ 2020 test passages across $19$ DBpedia categories, verified with the unified \texttt{eval/metrics.py} scorer) and RTX 4090 hardware profiles for our $< 6\text{B}$ LLM experiments, while Figure~\ref{fig:llm_loss_curves} plots the corresponding training and validation loss trajectories. Three empirical findings stand out: (i) \textbf{necessity of domain-aligned SFT}---off-the-shelf 3-shot prompting yields only $0.2706$ Micro F1 on Qwen3-4B and $0.0359$ on Nemotron-4B because unaligned models paraphrase predicates rather than emitting exact DBpedia ontology identifiers, whereas 1-epoch QLoRA SFT boosts Micro F1 to $0.5587$ ($+28.8\text{ pts}$) and $0.5413$ ($+50.5\text{ pts}$), respectively, with $0.00\%$ unparseable outputs; (ii) \textbf{adapter capacity}---increasing LoRA rank from $r=16$ to $r=64$ on Qwen3-4B lowers validation loss by $17.7\%$ ($0.0235 \rightarrow 0.0193$) and improves both Micro F1 ($0.5543 \rightarrow 0.5587$) and Exact-Set Accuracy ($0.3479 \rightarrow 0.3558$); and (iii) \textbf{Entity-First CoT}---explicitly listing grounded entities prior to triple generation achieves the lowest validation loss ($0.0130$) and highest overall Micro F1 ($0.5683$) and Macro F1 ($0.5575$), at a modest latency trade-off ($138.1\text{ ms}$ vs.\ $93.5\text{ ms/sample}$).
+Table~\ref{tab:llm_ablation_cost} reports the complete $< 6\text{B}$ LLM ablation (pre-SFT 3-shot baselines vs.\ QLoRA SFT variants) alongside RTX 4090 hardware costs, and Fig.~\ref{fig:llm_loss_curves} visualizes the masked SFT loss trajectories. Three empirical findings stand out:
+\begin{enumerate}
+  \item \textbf{Necessity of domain-aligned SFT:} Off-the-shelf 3-shot prompting reaches only $0.2706$ Micro F1 on Qwen3-4B and $0.0357$ on Nemotron-4B because unaligned models paraphrase predicates rather than emitting exact DBpedia identifiers. A single QLoRA SFT epoch raises Micro F1 to $0.5584$ ($+28.78$ pts) and $0.5411$ ($+50.54$ pts) with $0.00\%$ unparseable outputs.
+  \item \textbf{Adapter capacity ($r=16$ vs.\ $r=64$):} Scaling LoRA rank from $r=16$ to $r=64$ on Qwen3-4B cuts validation loss by $17.9\%$ ($0.0235 \rightarrow 0.0193$) and improves Micro F1 ($0.5536 \rightarrow 0.5584$) and Exact-Set Accuracy ($0.3479 \rightarrow 0.3558$) with nearly identical inference latency ($93.5\text{ ms}$ vs.\ $91.5\text{ ms/sample}$).
+  \item \textbf{Entity-First CoT:} Listing grounded entities before emitting triples yields the lowest validation loss ($0.0130$) and highest overall Micro F1 ($0.5683$) and Macro F1 ($0.5575$), trading modest extra inference latency ($138.1\text{ ms}$ vs.\ $93.5\text{ ms/sample}$) for $+0.99$ Micro F1 over standard SFT.
+\end{enumerate}
 
-\begin{table}[htbp]
+\begin{table*}[t]
   \centering
-  \caption{WebNLG+ 2020 Full-Test Performance ($N = 1{,}779$) and RTX 4090 Computational Cost of Pretrained LLMs ($< 6$B).}
+  \caption{WebNLG+ 2020 Full-Test Performance ($N = 1{,}779$) and RTX 4090 Hardware Profile for Pretrained LLMs ($< 6$B).}
   \label{tab:llm_ablation_cost}
   \footnotesize
   \resizebox{\textwidth}{!}{%
@@ -389,89 +305,135 @@ Table~\ref{tab:llm_ablation_cost} reports the full-test evaluation (all 1,779 We
     \textbf{Model \& Variant} & \textbf{Micro P} & \textbf{Micro R} & \textbf{Micro F1} & \textbf{Macro F1} & \textbf{Exact} & \textbf{Unparse.} & \textbf{Val Loss} & \textbf{Train VRAM / Time} & \textbf{Latency} \\
     \midrule
     Qwen3-4B (3-shot Pre-SFT) & 0.2666 & 0.2749 & 0.2706 & 0.2802 & 0.0961 & 0.06\% & --- & --- & 264.0 ms \\
-    Nemotron-4B (3-shot Pre-SFT) & 0.0343 & 0.0378 & 0.0359 & 0.0443 & 0.0152 & 1.57\% & --- & --- & 166.6 ms \\
+    Nemotron-4B (3-shot Pre-SFT) & 0.0338 & 0.0378 & 0.0357 & 0.0442 & 0.0152 & 1.52\% & --- & --- & 166.6 ms \\
     \midrule
-    Nemotron-4B SFT (Std, $r=64$) & 0.5322 & 0.5506 & 0.5413 & 0.5306 & 0.3142 & \textbf{0.00\%} & 0.0239 & 16.62 GB / 35.2 m & \textbf{88.0 ms} \\
-    Qwen3-4B SFT (Std, $r=16$) & 0.5408 & 0.5684 & 0.5543 & 0.5563 & 0.3479 & 0.06\% & 0.0235 & 17.74 GB / 36.6 m & 91.5 ms \\
-    Qwen3-4B SFT (Std, $r=64$) & 0.5478 & 0.5700 & 0.5587 & 0.5523 & \textbf{0.3558} & \textbf{0.00\%} & 0.0193 & 18.28 GB / 37.3 m & 93.5 ms \\
+    Nemotron-4B SFT (Std, $r=64$) & 0.5320 & 0.5506 & 0.5411 & 0.5306 & 0.3142 & \textbf{0.00\%} & 0.0239 & 16.62 GB / 35.2 m & \textbf{88.0 ms} \\
+    Qwen3-4B SFT (Std, $r=16$) & 0.5397 & 0.5684 & 0.5536 & 0.5562 & 0.3479 & \textbf{0.00\%} & 0.0235 & 17.74 GB / 36.6 m & 91.5 ms \\
+    Qwen3-4B SFT (Std, $r=64$) & 0.5473 & 0.5700 & 0.5584 & 0.5522 & \textbf{0.3558} & \textbf{0.00\%} & 0.0193 & 18.28 GB / 37.3 m & 93.5 ms \\
     \textbf{Qwen3-4B SFT (CoT, $r=64$)} & \textbf{0.5633} & \textbf{0.5733} & \textbf{0.5683} & \textbf{0.5575} & 0.3485 & 0.06\% & \textbf{0.0130} & \textbf{13.45 GB} / 48.5 m & 138.1 ms \\
     \bottomrule
   \end{tabular}%
   }
-\end{table}
+\end{table*}
 
-\begin{figure}[htbp]
+\begin{figure*}[t]
   \centering
-  \includegraphics[width=0.98\textwidth]{images/llm_loss_curves.png}
-  \caption{Target-only masked training loss (left) and WebNLG+ validation loss (right) across optimization steps for $< 6$B QLoRA SFT variants on a single RTX 4090 GPU.}
+  \includegraphics[width=0.92\textwidth]{images/llm_loss_curves.png}
+  \caption{Target-only masked training loss (left) and WebNLG+ validation loss (right) across optimization steps for $< 6\text{B}$ QLoRA SFT variants on a single RTX 4090 GPU.}
   \label{fig:llm_loss_curves}
-\end{figure}
+\end{figure*}
 
 \subsection{Qualitative Examples and KG Visualization}
-\paragraph{Successful complex extraction.}
-For the SportsTeam passage describing \texttt{Estádio Municipal Coaracy da Mata Fonseca}, the Qwen3-4B CoT model can be compared directly with the improved Scratch Transformer and the ground truth. Both models correctly recover core relations such as \texttt{(Agremiação Sportiva Arapiraquense | ground | Estádio Municipal Coaracy da Mata Fonseca)}, \texttt{(Agremiação Sportiva Arapiraquense | league | Campeonato Brasileiro Série C)}, and \texttt{(Estádio Municipal Coaracy da Mata Fonseca | location | Arapiraca)}. The Scratch model additionally generates an unsupported \texttt{fullName} self-triple; this illustrates how a reduced model can reuse an entity name while inventing a plausible relation. The Qwen CoT output benefits from explicit entity enumeration before triple emission, reducing this type of structural conflation.
 
-\paragraph{Entity hallucination and numerical grounding.}
-A separate Astronaut example contains the date \texttt{October 13, 1964} and occupation \texttt{fighter pilot}. The Scratch prediction substitutes unrelated entities and emits \texttt{AIDAstella}, \texttt{AmeriGas}, and \texttt{completionDate}, although it occasionally preserves the \texttt{occupation} relation. These triples are rejected by the entity filter because neither invented subject is grounded in the source passage. Conversely, the heuristic retains valid numeric entities across equivalent forms: \texttt{185 centimetres} and \texttt{185.0 (centimetres)} are recognized as the same quantity. This demonstrates that grounding is useful for fabricated names but cannot repair a numerically wrong value such as \texttt{1.5 (centimetres)} if the incorrect number is only a surface-level number in the source context.
+Table~\ref{tab:qualitative} inspects three representative WebNLG+ 2020 test passages contrasting actual outputs from the From-Scratch Transformer (Beam $B=4$) and \texttt{Qwen3-4B CoT}:
+\begin{itemize}
+  \item \textbf{Case 1 (Seen \texttt{Astronaut}, $K=2$):} The Scratch model fails to copy the rare proper noun \textit{Nie Haisheng} and hallucinates unrelated training entities (\texttt{AIDAstella}, \texttt{AmeriGas}) with a fabricated \texttt{completionDate} predicate---both rejected by our entity hallucination filter. \texttt{Qwen3-4B CoT} achieves an exact set match, including ISO date normalization (\texttt{October 13, 1964} $\rightarrow$ \texttt{1964-10-13}).
+  \item \textbf{Case 2 (Seen \texttt{SportsTeam}, $K=5$, SEO):} Scratch recovers three core facts but omits \texttt{country} and \texttt{nickname} while hallucinating a redundant \texttt{fullName} self-triple. \texttt{Qwen3-4B CoT} captures all five relations, misattaching only the subject of \texttt{location | Arapiraca} to the club rather than the stadium.
+  \item \textbf{Case 3 (Unseen \texttt{MusicalWork}, $K=2$):} Lacking domain priors, Scratch collapses completely into memorized training facts from unrelated categories (\texttt{Hip hop music}, \texttt{Serie A}). \texttt{Qwen3-4B CoT} transfers zero-shot to produce plausible music predicates (\texttt{precededBy}, \texttt{followedBy}), yet misses strict exact match because DBpedia canonicalizes \textit{The Quine Tapes} as \textit{Bootleg Series Volume 1: The Quine Tapes} and reverses edge orientation.
+\end{itemize}
 
-\paragraph{Fused graph.}
-The combined KG exported to \texttt{outputs/kg/combined.gexf} and \texttt{outputs/kg/combined.json} contains $909$ normalized nodes and $2{,}025$ deduplicated directed triples. Figure~\ref{fig:combined_kg} visualizes the resulting fused graph (\texttt{outputs/kg/combined.png}), organizing nodes by entity variants and labeling edges with normalized predicates. Duplicates generated across passages or models are shown as a single edge with provenance and occurrence metadata, avoiding a visually inflated graph while preserving how frequently and by which model an assertion was produced.
-
-\begin{figure}[htbp]
+\begin{table*}[t]
   \centering
-  \includegraphics[width=0.92\textwidth]{images/combined_kg.png}
-  \caption{Visualization of the consolidated multi-document Knowledge Graph ($909$ normalized nodes and $2{,}025$ deduplicated directed triples) produced by \texttt{kg\_fusion/fusion.py}.}
+  \caption{Qualitative Comparison of Actual Test Outputs from the From-Scratch Transformer (Beam $B=4$) and Qwen3-4B CoT ($r=64$).}
+  \label{tab:qualitative}
+  \scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{1.65cm} >{\raggedright\arraybackslash}p{3.45cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+    \toprule
+    \textbf{Case} & \textbf{Input Passage} & \textbf{Gold Reference Triples} & \textbf{Scratch (Beam $B=4$)} & \textbf{Qwen3-4B CoT ($r=64$)} \\
+    \midrule
+    \textbf{Case 1}\newline \texttt{Astronaut}\newline (Seen, $K=2$) &
+    ``Nie Haisheng, born on October 13, 1964, worked as a fighter pilot.'' &
+    \texttt{(Nie Haisheng | birthDate | 1964-10-13)}; \texttt{(Nie Haisheng | occupation | Fighter pilot)} &
+    \texttt{(AIDAstella | completionDate | 1964)}; \texttt{(AmeriGas | occupation | Fighter pilot)} \textit{[entity hallucination; filtered]} &
+    \texttt{(Nie Haisheng | birthDate | 1964-10-13)}; \texttt{(Nie Haisheng | occupation | Fighter pilot)} \textit{[exact match]} \\
+    \midrule
+    \textbf{Case 2}\newline \texttt{SportsTeam}\newline (Seen, $K=5$, SEO) &
+    ``Est\'{a}dio Municipal Coaracy da Mata Fonseca is the name of the ground of Agremia\c{c}\~{a}o Sportiva Arapiraquense in Arapiraca. Agremia\c{c}\~{a}o Sportiva Arapiraquense, nicknamed "Alvinegro", lay in the Campeonato Brasileiro S\'{e}rie C league from Brazil.'' &
+    \texttt{(Est\'{a}dio... | location | Arapiraca)}; \texttt{(ASA | ground | Est\'{a}dio...)}; \texttt{(ASA | league | S\'{e}rie C)}; \texttt{(S\'{e}rie C | country | Brazil)}; \texttt{(ASA | nickname | "Alvinegro)} &
+    \texttt{(ASA | league | S\'{e}rie C)}; \texttt{(ASA | ground | Est\'{a}dio...)}; \texttt{(Est\'{a}dio... | location | Arapiraca)}; \texttt{(ASA | fullName | ASA)} \textit{[2 omitted, 1 invented]} &
+    \texttt{(ASA | nickname | Alvinegro)}; \texttt{(ASA | ground | Est\'{a}dio...)}; \texttt{(ASA | location | Arapiraca)}; \texttt{(ASA | league | S\'{e}rie C)}; \texttt{(S\'{e}rie C | country | Brazil)} \textit{[4/5 facts; 1 subj.\ slip]} \\
+    \midrule
+    \textbf{Case 3}\newline \texttt{MusicalWork}\newline (Unseen, $K=2$) &
+    ``The album 1969: The Velvet Underground Live is preceded by the Velvet Underground album Squeeze, which was followed by The Quine Tapes.'' &
+    \texttt{(Bootleg Series Vol.\ 1: The Quine Tapes | precededBy | Squeeze (The Velvet Underground album))}; \texttt{(Squeeze (...) | followedBy | 1969: The Velvet Underground Live)} &
+    \texttt{(Hip hop music | stylisticOrigin | Disco)}; \texttt{(A.F.C. | manager | Sini\v{s}a Mihajlovi\'{c})}; \texttt{(A.F.C. | league | Serie A)} \textit{[domain collapse]} &
+    \texttt{(1969: ... Live | associatedBand/... | Velvet Underground)}; \texttt{(1969: ... Live | precededBy | Squeeze (...))}; \texttt{(Squeeze (...) | followedBy | The Quine Tapes)} \textit{[zero-shot schema gap]} \\
+    \bottomrule
+  \end{tabularx}
+  \\[2pt]
+  \raggedright\scriptsize Note: For readability in Case 2, \texttt{ASA} abbreviates \textit{Agremia\c{c}\~{a}o Sportiva Arapiraquense}, \texttt{Est\'{a}dio...} abbreviates \textit{Est\'{a}dio Municipal Coaracy da Mata Fonseca}, and \texttt{S\'{e}rie C} abbreviates \textit{Campeonato Brasileiro S\'{e}rie C}.
+\end{table*}
+
+\paragraph{Consolidated Knowledge Graph Fusion}
+Applying entity hallucination filtering and cross-document fusion (\texttt{kg\_fusion/fusion.py}) yields a unified Knowledge Graph of $909$ normalized entity nodes and $2{,}025$ deduplicated directed triples (\texttt{outputs/kg/combined.gexf}, \texttt{combined.json}). Fig.~\ref{fig:combined_kg} visualizes a $20$-node central subgraph drawn from the largest connected component ($725$ entities) around the high-degree hub \textit{Year of No Light}, showing how multi-document facts consolidate into a single non-redundant relational structure while preserving model provenance and occurrence counts on each edge.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.88\textwidth]{images/combined_kg.png}
+  \caption{Visualization of a $20$-entity central subgraph from the largest connected component ($725$ entities) of the consolidated multi-document Knowledge Graph ($909$ normalized nodes and $2{,}025$ deduplicated directed triples overall) produced by \texttt{kg\_fusion/fusion.py}.}
   \label{fig:combined_kg}
-\end{figure}
+\end{figure*}
 
 \section{Discussion and Error Analysis}
 
-\subsection{Performance by Triple Count (1, 2, \texorpdfstring{$\ge$}{>=} 3) and Domain}
-Table~\ref{tab:stratified_analysis} presents the stratified breakdown across reference triple counts ($K=1, 2, \ge 3$) and seen versus unseen DBpedia domains for all primary tracks. The Qwen3-4B CoT model is strongest on passages containing exactly two triples: Micro F1 reaches $0.6064$ and Exact-Set Accuracy $0.4699$. Performance decreases as the reference set grows: for $K\ge3$, Micro F1 remains $0.5727$ but Exact-Set Accuracy falls to $0.2667$, showing that the model often predicts many correct component triples while missing or adding at least one complete fact. Single-triple passages also remain difficult (F1 $0.4467$, Exact $0.4688$), particularly because missing or hallucinated arguments are penalized as entire triples and a large share of $K=1$ test instances belong to unseen categories.
+\subsection{Performance by Triple Count, Overlap Pattern, and Domain}
 
-\begin{table}[htbp]
+Table~\ref{tab:stratified_analysis} breaks down test performance across reference triple counts ($K=1, 2, \ge 3$), overlap patterns (SEO vs.\ EPO), and seen versus unseen DBpedia domains.
+
+\begin{table*}[t]
   \centering
-  \caption{Stratified Test Performance (Micro F1 / Exact-Set Accuracy) by Triple Count and Seen vs.\ Unseen Domains.}
+  \caption{Stratified Test Performance (Micro F1 / Exact-Set Accuracy) by Triple Count, Overlap Pattern (SEO/EPO), and Domain.}
   \label{tab:stratified_analysis}
-  \footnotesize
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
   \resizebox{\textwidth}{!}{%
-  \begin{tabular}{lcccccc}
+  \begin{tabular}{lcccccccc}
     \toprule
-    \textbf{Model} & \textbf{$K=1$ (F1 / Exact)} & \textbf{$K=2$ (F1 / Exact)} & \textbf{$K\ge3$ (F1 / Exact)} & \textbf{Seen (16)} & \textbf{Unseen (3)} & \textbf{MusicalWork / Film / Scientist} \\
+    \textbf{Model} & \textbf{$K=1$ (F1 / Exact)} & \textbf{$K=2$ (F1 / Exact)} & \textbf{$K\ge3$ (F1 / Exact)} & \textbf{SEO ($n{=}1{,}285$)} & \textbf{EPO ($n{=}125$)} & \textbf{Seen (16)} & \textbf{Unseen (3)} & \textbf{Music / Film / Sci.} \\
     \midrule
-    Scratch (Improved, Beam $B=4$) & 0.0354 / 0.0379 & 0.2676 / 0.2407 & 0.3411 / 0.1150 & 0.5239 & 0.0079 & 0.0036 / 0.0013 / 0.0199 \\
-    Nemotron-4B SFT (Std, $r=64$) & 0.4416 / 0.4634 & 0.5467 / 0.4040 & 0.5486 / 0.2328 & 0.7334 & 0.2732 & 0.0615 / 0.3121 / 0.4924 \\
-    Qwen3-4B SFT (Std, $r=64$) & \textbf{0.4671} / \textbf{0.4878} & 0.5800 / 0.4441 & 0.5627 / \textbf{0.2809} & 0.7302 & \textbf{0.3190} & \textbf{0.1288} / 0.3444 / 0.5251 \\
-    \textbf{Qwen3-4B SFT (CoT, $r=64$)} & 0.4467 / 0.4688 & \textbf{0.6064} / \textbf{0.4699} & \textbf{0.5727} / 0.2667 & \textbf{0.7485} & 0.3167 & 0.0894 / \textbf{0.3477} / \textbf{0.5612} \\
+    Scratch (Greedy) & 0.0344 / 0.0352 & 0.2544 / 0.2264 & 0.3288 / 0.0971 & 0.3455 / 0.1393 & 0.0714 / 0.0240 & 0.5080 & 0.0081 & 0.0040 / 0.0013 / 0.0205 \\
+    Scratch (Beam $B=4$) & 0.0354 / 0.0379 & 0.2676 / 0.2407 & 0.3411 / 0.1150 & 0.3587 / 0.1572 & 0.0801 / 0.0320 & 0.5239 & 0.0079 & 0.0036 / 0.0013 / 0.0199 \\
+    Nemotron-4B (Std, $r=64$) & 0.4416 / 0.4634 & 0.5467 / 0.4040 & 0.5486 / 0.2328 & 0.5719 / 0.2973 & 0.3368 / 0.0480 & 0.7334 & 0.2732 & 0.0615 / 0.3121 / 0.4924 \\
+    Qwen3-4B (Std, $r=64$) & \textbf{0.4671} / \textbf{0.4878} & 0.5800 / 0.4441 & 0.5627 / \textbf{0.2809} & 0.5892 / \textbf{0.3471} & \textbf{0.3530} / \textbf{0.0560} & 0.7302 & \textbf{0.3190} & \textbf{0.1288} / 0.3444 / 0.5251 \\
+    \textbf{Qwen3-4B (CoT, $r=64$)} & 0.4467 / 0.4688 & \textbf{0.6064} / \textbf{0.4699} & \textbf{0.5727} / 0.2667 & \textbf{0.6042} / 0.3455 & 0.3317 / 0.0240 & \textbf{0.7485} & 0.3167 & 0.0894 / \textbf{0.3477} / \textbf{0.5612} \\
     \bottomrule
   \end{tabular}%
   }
-\end{table}
+\end{table*}
 
-There is a substantial gap across domains. Seen categories such as \texttt{Company} ($0.9439$), \texttt{ComicsCharacter} ($0.9302$), \texttt{Astronaut} ($0.9088$), and \texttt{Building} ($0.8134$) are extracted reliably by Qwen3-4B CoT, and even the from-scratch Transformer reaches $0.5239$ F1 on seen categories. However, on the three unseen domains (\texttt{MusicalWork}, \texttt{Film}, \texttt{Scientist}), the from-scratch Transformer collapses almost completely to $0.0079$ F1 because it lacks pretrained world knowledge and unseen predicate vocabulary. Pretrained QLoRA LLMs preserve substantially stronger zero-shot transfer ($0.2732$--$0.3190$ unseen F1), yet exact DBpedia predicate selection in \texttt{MusicalWork} ($0.0894$) and \texttt{Film} ($0.3477$) remains challenging compared to \texttt{Scientist} ($0.5612$).
+\paragraph{Triple count ($K=1, 2, \ge 3$)}
+\texttt{Qwen3-4B CoT} peaks on two-triple passages ($0.6064$ Micro F1, $0.4699$ Exact-Set). For $K \ge 3$, Micro F1 remains high ($0.5727$) while Exact-Set Accuracy drops sharply to $0.2667$, indicating that the model recovers most individual triples yet misses or alters at least one fact in longer multi-relation sentences. Counter-intuitively, $K=1$ exhibits lower F1 ($0.4467$) than $K=2$ because a disproportionate share of $K=1$ test instances lie in unseen categories and any single-slot mismatch zeroes the entire passage score.
+
+\paragraph{Overlapping relations (SEO vs.\ EPO)}
+Separating multi-triple passages by overlap topology reveals a critical structural asymmetry. On Single-Entity Overlap passages ($n=1{,}285$), \texttt{Qwen3-4B CoT} outperforms standard SFT by $+1.50$ F1 ($0.6042$ vs.\ $0.5892$), confirming that explicit entity enumeration anchors multi-hop chains sharing a hub entity. By contrast, Entity-Pair Overlap passages ($n=125$), where the same entity pair participates in multiple distinct predicates, represent a severe bottleneck across every architecture: Scratch collapses to $0.0801$ F1 ($3.20\%$ Exact-Set), and even fine-tuned 4B LLMs fall to $0.3317$--$0.3530$ F1 with only $2.40\%$--$5.60\%$ Exact-Set Accuracy, as autoregressive decoders frequently stop after emitting the dominant relation between an entity pair.
+
+\paragraph{Seen vs.\ Unseen domains}
+Seen categories with consistent ontologies such as \texttt{Company} ($0.9439$), \texttt{ComicsCharacter} ($0.9302$), \texttt{Astronaut} ($0.9088$), and \texttt{Building} ($0.8134$) are extracted reliably by \texttt{Qwen3-4B CoT}, and even the Scratch model achieves $0.5239$ F1 on seen domains. On the three unseen categories, however, Scratch collapses almost completely ($0.0079$ F1) due to zero exposure to out-of-domain predicates and entities. Pretrained QLoRA LLMs preserve substantial zero-shot transfer ($0.2732$--$0.3190$ unseen F1), performing best on \texttt{Scientist} ($0.5612$) where biographical predicates overlap with seen categories (e.g., \texttt{birthDate}, \texttt{almaMater}), while \texttt{MusicalWork} ($0.0894$--$0.1288$) remains difficult due to domain-specific camelCase predicates and parenthesized album disambiguation titles.
 
 \subsection{Hallucination, Omission, and Formatting Errors}
-The entity filter is a precision-oriented safeguard. For the Qwen3-4B CoT predictions, it rejects $1{,}705$ of $5{,}739$ predicted triples ($29.71\%$): $493$ are reference triples and $1{,}212$ are non-reference triples. Consequently, Micro Precision rises from $0.5633$ to $0.6792$, while Micro Recall drops from $0.5733$ to $0.4859$ and Micro F1 changes only slightly from $0.5683$ to $0.5665$. Exact-Set Accuracy falls more noticeably from $0.3485$ to $0.2445$, because removal of a valid ground-truth entity triple changes some otherwise exact sets into omissions. The best interpretation is therefore to use filtering for downstream KG safety rather than automatically as an accuracy-maximizing evaluator transformation.
 
-Three dominant error classes remain. \textbf{Entity hallucination} is severe in the Scratch model, which may emit known entities from unrelated passages. \textbf{Relation and argument omission} becomes more important as $K$ grows, especially in unseen and entity-dense documents. \textbf{Literal normalization} is a persistent source of false negatives: equivalent dates and quantities can appear in several valid forms, while small lexical or unit mismatches produce a full-triple penalty. Formatting failures are rare after SFT: Nemotron and Qwen $r=64$ reach $0.00\%$ unparseable test output, and Qwen CoT records only $0.06\%$.
+Our heuristic entity filter acts as a precision-oriented safeguard for downstream KG construction. On \texttt{Qwen3-4B CoT} test predictions, it rejects $1{,}705$ of $5{,}739$ predicted triples ($29.71\%$): $1{,}212$ are non-reference (mostly hallucinated or ungrounded) triples and $493$ are valid reference triples whose canonical DBpedia surface form differs from the input text. Consequently, Micro Precision jumps from $0.5633$ to $0.6792$ ($+11.59$ pts), while Micro Recall drops from $0.5733$ to $0.4859$ and Micro F1 remains virtually unchanged ($0.5683 \rightarrow 0.5665$). Exact-Set Accuracy falls from $0.3485$ to $0.2445$ because removing even one canonicalized ground-truth triple turns an exact set into an omission. Filtering is therefore best deployed to guarantee KG factual safety rather than to maximize raw benchmark F1.
 
-\subsection{From-Scratch Transformer vs. Pretrained LLMs (< 6B)}
-The Scratch track obtains $0.3092$ Micro F1 and $0.1237$ Exact-Set Accuracy, with only $0.34\%$ unparseable output. By comparison, Nemotron-4B SFT reaches $0.5413$ F1 and Qwen3-4B SFT reaches $0.5683$ in the best CoT configuration. The F1 gains are $0.2321$ over Scratch for Nemotron and $0.2591$ for Qwen CoT. This demonstrates the decisive role of pretrained lexical, syntactic, and factual priors for exact ontology transfer under a small-data academic setting.
+Overall, four dominant error modes explain remaining gaps: (i) \textbf{entity hallucination}, severe in the Scratch model which copies memorized training entities into unseen contexts; (ii) \textbf{relation and argument omission}, growing rapidly with $K \ge 3$ and EPO structures; (iii) \textbf{literal and canonicalization mismatch}, where valid dates, numeric units (e.g., \texttt{185 cm} vs.\ \texttt{185.0 (centimetres)}), or DBpedia disambiguation suffixes incur full-triple penalties; and (iv) \textbf{formatting errors}, which are nearly eliminated after training ($0.34\%$ for Scratch Beam; $0.00\%$ for Nemotron and Qwen Std; $0.06\%$ for Qwen CoT).
 
-The trade-off is hardware and deployment cost. The Scratch model contains $51.36$ million parameters, whereas QLoRA variants keep a quantized $4.02$--$4.51$ billion-parameter model resident while training only low-rank adapters. Qwen $r=64$ requires $18.28$ GB peak training VRAM and $93.5$ ms per sample at inference; CoT lowers peak training VRAM to $13.45$ GB (by using a smaller micro-batch size of $8$ with $4$ gradient accumulation steps) while increasing inference latency to $138.1$ ms per sample due to longer entity-first outputs. Nemotron is the fastest LLM baseline at $88.0$ ms. The Scratch model is cheaper to deploy after training but substantially weaker; the LLM variants provide stronger generalization at higher memory and latency cost.
+\subsection{From-Scratch Transformer vs.\ Pretrained LLMs (\texorpdfstring{$< 6$B}{< 6B})}
+
+The improved From-Scratch Transformer reaches $0.3092$ Micro F1 and $0.1237$ Exact-Set Accuracy, whereas \texttt{Nemotron-4B SFT} reaches $0.5411$ ($+23.19$ pts) and \texttt{Qwen3-4B CoT} reaches $0.5683$ ($+25.91$ pts). Almost the entire advantage stems from two factors: $+22.5$ F1 stronger relational fidelity on seen domains ($0.7485$ vs.\ $0.5239$) and non-trivial zero-shot generalization on unseen domains ($0.3167$ vs.\ $0.0079$) powered by pretrained lexical and world priors.
+
+The trade-off lies in memory and serving cost. The Scratch model contains only $51.36\text{M}$ parameters and trains cleanly on a free $16\text{ GB}$ Tesla T4 ($57.2\text{ m}$), making it lightweight to deploy after training. Conversely, 4-bit QLoRA LLMs hold $4.02\text{B}$--$4.51\text{B}$ quantized parameters resident during training and inference: \texttt{Qwen3-4B} ($r=64$) peaks at $18.28\text{ GB}$ VRAM ($37.3\text{ m}$ training, $93.5\text{ ms/sample}$ batched inference on RTX 4090), while \texttt{CoT} lowers peak training VRAM to $13.45\text{ GB}$ (via micro-batch $8 \times 4$) at the cost of $138.1\text{ ms/sample}$ inference latency due to longer entity-first completions. \texttt{Nemotron-4B} offers the lowest LLM latency ($88.0\text{ ms/sample}$).
 
 \section{Conclusion}
-This project presented an end-to-end study of Text-to-Triples extraction on WebNLG+ 2020 using a from-scratch Transformer and two under-$6$B open-weight LLMs adapted with 4-bit QLoRA. A common parser and full-triple evaluator enabled a fair order-invariant comparison. The improved Scratch Transformer reached $0.3092$ Micro F1 and $0.1237$ Exact-Set Accuracy. In contrast, Nemotron-4B SFT reached $0.5413$ Micro F1, while Qwen3-4B with Entity-First CoT achieved the best result, $0.5683$ Micro F1 and $0.5575$ Macro F1. The primary advantage of the LLM track is generalization based on pretrained parametric knowledge, while the Scratch track still provides a computationally controlled and reproducible lower bound.
 
-The study also showed that exact structured extraction remains difficult as triple count increases and in unseen domains. Entity hallucination is common in generated output, but a surface-form filter can reduce unsupported triples at the cost of recall and Exact-Set Accuracy. The final merged graph contains $909$ nodes and $2{,}025$ deduplicated triples, demonstrating that document-level fusion can consolidate repeated facts while preserving provenance.
+This paper presented a reproducible, end-to-end comparative study of Text-to-Triples Knowledge Graph construction on WebNLG+ 2020 across a native PyTorch From-Scratch Transformer and two open-weight $<6\text{B}$ LLMs adapted with 4-bit QLoRA. Using a unified triple contract, parser, and full-triple evaluator, we demonstrated that Pre-LN, Weight Tying, 3-stage Curriculum Learning, and Beam Search ($B=4$) reduce from-scratch parameter count by $21.96\%$ and validation loss by $5.37\%$, reaching $0.3092$ Micro F1 ($0.5239$ on seen categories). Adapting $<6\text{B}$ pretrained LLMs with Target-Only Loss Masking, Canonical Subject-Order Sorting, and Entity-First CoT pushes Micro F1 to $0.5683$ and Macro F1 to $0.5575$ with near-zero unparseable outputs, while heuristic entity grounding and cross-document fusion yield a clean Knowledge Graph of $909$ nodes and $2{,}025$ deduplicated triples.
 
-Future work should improve entity-linking aware filtering, separately score relation hallucination and numerical literal correctness, use constrained decoding or ontology vocabulary masking, and evaluate unseen-domain generalization on larger and more diverse extraction benchmarks. Cross-model uncertainty and contradiction detection can also be incorporated before graph fusion. The complete implementation, prediction files, evaluation scripts, graph exports, and reproducibility instructions are available at \url{https://github.com/LoiDoancode/BTL_NLP}.
+Our stratified analysis highlights Entity-Pair Overlap ($2.4\%$--$5.6\%$ Exact-Set), unseen-domain ontology canonicalization (\texttt{MusicalWork}), and surface-level literal mismatches as the primary open bottlenecks. Future work should explore ontology-constrained decoding, neural entity-linking filters that preserve canonicalized valid triples, and cross-model uncertainty calibration prior to graph fusion. All source code, trained configurations, predictions, evaluation scripts, KG exports, and end-to-end reproducibility pipelines are publicly released at \url{https://github.com/LoiDoancode/BTL_NLP}.
 
-\section*{Acknowledgements}
-We thank the Natural Language Processing course at the University of Engineering and Technology, Vietnam National University, Hanoi, and the authors of WebNLG+ 2020 for providing the benchmark and task design.
+\section*{Acknowledgment}
+We thank the Natural Language Processing course instructors at the University of Engineering and Technology, Vietnam National University, Hanoi, and the creators of the WebNLG+ 2020 benchmark.
 
-\bibliographystyle{IEEEtran}
-\begin{thebibliography}{15}
+\IEEEtriggeratref{6}
+\begin{thebibliography}{13}
 
 \bibitem{vaswani2017attention}
 A.~Vaswani \emph{et~al.}, ``Attention is all you need,'' in \emph{Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)}, 2017, pp.~5998--6008.
