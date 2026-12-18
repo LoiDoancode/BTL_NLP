@@ -121,7 +121,7 @@ def build_io_diagram(output_path: Path) -> None:
     ax.text(
         1.875,
         2.72,
-        "\"185 centimetre tall\nAleksandr Prudnikov\nplayed for the\nOtkrytiye Arena based\nFC Spartak, Moscow.\"",
+        '"185 centimetre tall\nAleksandr Prudnikov\nplayed for the\nOtkrytiye Arena based\nFC Spartak, Moscow."',
         ha="center",
         va="center",
         fontsize=9.2,
