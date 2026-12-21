@@ -45,7 +45,7 @@ def count_module_params(module: nn.Module) -> int:
 
 
 def measure_production_params(
-    vocab_size: int = 15562,
+    vocab_size: int = 14105,
     d_model: int = 512,
     n_heads: int = 8,
     num_layers: int = 6,
@@ -190,7 +190,7 @@ def run_gradient_and_convergence_probe(
 def run_ablation(
     comparison_path: Path = Path("outputs/checkpoints/scratch_comparison.json"),
     output_path: Path = Path("outputs/checkpoints/scratch_ablation.json"),
-    vocab_size: int = 15562,
+    vocab_size: int = 14105,
     probe_steps: int = 25,
 ) -> dict[str, Any]:
     """Chạy đầy đủ thống kê tham số, probe hội tụ 6-layer và ghép kết quả Kaggle."""
@@ -245,7 +245,7 @@ def main() -> None:
         type=Path,
         default=Path("outputs/checkpoints/scratch_ablation.json"),
     )
-    parser.add_argument("--vocab_size", type=int, default=15562)
+    parser.add_argument("--vocab_size", type=int, default=14105)
     parser.add_argument("--steps", type=int, default=25)
     args = parser.parse_args()
 
